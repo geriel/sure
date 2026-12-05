@@ -1,0 +1,30 @@
+# Fork geriel/sure
+
+Instância pessoal do [Sure](https://github.com/we-promise/sure) em https://financas.avantrix.com.br (vm01, Coolify, projeto Geriel Company).
+
+## Branches
+
+- `producao` (padrão): o que roda no servidor. Partiu da versão estável `v2026.11.30` do original. Ajustes próprios entram aqui.
+- `main`: espelho do original (`we-promise/sure`). Atualize pelo botão **Sync fork** do GitHub ou com `git fetch upstream && git push origin upstream/main:main`.
+
+## Publicar uma versão
+
+1. `git push` na `producao`. O workflow **Imagem (geriel)** (`.github/workflows/geriel-imagem.yml`) monta a imagem no GitHub e publica `ghcr.io/geriel/sure:sha-<commit>`. Ela não é montada no servidor porque a CPU da vm01 não tem AVX2.
+2. Com o workflow verde: `ssh -t vm01 'sudo /opt/plataforma/app-sure.sh instalar --redeploy'`. O script usa a imagem do último commit da `producao`, sobe e roda os testes.
+
+As migrações do banco rodam sozinhas quando o `web` sobe (`bin/docker-entrypoint`). Por isso, não volte para uma versão anterior sem restaurar o backup do banco.
+
+## Trazer novidades do original
+
+Prefira as versões estáveis (tags `vAAAA.M.D` sem sufixo):
+
+```bash
+git fetch upstream --tags
+git switch producao
+git merge v2026.12.X        # a tag estável nova
+git push
+```
+
+Os workflows do original ficam desativados no fork. Só o **Imagem (geriel)** roda.
+
+Operação, segredos e endereços: repositório `geriel-infra`, `vm01/ACESSOS.md` (seção Sure).
