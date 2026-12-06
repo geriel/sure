@@ -9,10 +9,20 @@ Instância pessoal do [Sure](https://github.com/we-promise/sure) em https://fina
 
 ## Publicar uma versão
 
-1. `git push` na `producao`. O workflow **Imagem (geriel)** (`.github/workflows/geriel-imagem.yml`) monta a imagem no GitHub e publica `ghcr.io/geriel/sure:sha-<commit>`. Ela não é montada no servidor porque a CPU da vm01 não tem AVX2.
+1. `git push` na `producao`. O workflow **Imagem (geriel)** (`.github/workflows/geriel-imagem.yml`) roda o rubocop e a suíte unitária completa (cerca de 20 mil testes, em duas partes). Só se tudo passar ele monta a imagem no GitHub e publica `ghcr.io/geriel/sure:sha-<commit>`. Teste vermelho = imagem não sai, e a versão no ar continua. A imagem não é montada no servidor porque a CPU da vm01 não tem AVX2.
+   - Para mudanças maiores, trabalhe numa branch e rode o workflow nela (`gh workflow run geriel-imagem.yml --ref <branch>`); com tudo verde, avance a `producao` (`git merge --ff-only`).
 2. Com o workflow verde: `ssh -t vm01 'sudo /opt/plataforma/app-sure.sh instalar --redeploy'`. O script usa a imagem do último commit da `producao`, sobe e roda os testes.
 
 As migrações do banco rodam sozinhas quando o `web` sobe (`bin/docker-entrypoint`). Por isso, não volte para uma versão anterior sem restaurar o backup do banco.
+
+## Ajustes próprios do fork
+
+| Commit | O quê | No original |
+|---|---|---|
+| `871596d` | Workflow **Imagem (geriel)** e este arquivo | Não se aplica |
+| `dd90d8a` | Aba **Google Gemini** no seletor de provedor de IA (Auto-hospedagem). Preenche o endpoint compatível do Google e um modelo; é um atalho do provedor compatível com a OpenAI, não um provedor novo | Proposto como contribuição (branch `feat/gemini-provider-tab`) |
+
+Ao trazer uma versão nova do original, confira se ela já inclui algum desses ajustes; se incluir, fique com a versão do original no conflito.
 
 ## Trazer novidades do original
 
