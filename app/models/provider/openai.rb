@@ -41,6 +41,29 @@ class Provider::Openai < Provider
     uri_base.present? && !hosted_endpoint?(uri_base)
   end
 
+  # Google Gemini through its OpenAI-compatible API. The settings page offers it
+  # as a provider tab of its own, but it is this provider pointed at Google's
+  # endpoint: same key, model and budget settings, same client.
+  GEMINI_URI_BASE = "https://generativelanguage.googleapis.com/v1beta/openai/".freeze
+  GEMINI_HOST = "generativelanguage.googleapis.com".freeze
+  # An alias Google moves to its current Flash model, so the preset never names a retired one.
+  GEMINI_DEFAULT_MODEL = "gemini-flash-latest".freeze
+
+  # Whether a base URL points at Google's Gemini endpoint.
+  # @param uri_base [String, nil] the configured base URL
+  # @return [Boolean]
+  def self.gemini_endpoint?(uri_base)
+    URI.parse(uri_base.to_s).host.to_s.downcase == GEMINI_HOST
+  rescue URI::InvalidURIError
+    false
+  end
+
+  # The base URL in effect: the env var wins over the stored setting.
+  # @return [String, nil]
+  def self.configured_uri_base
+    ENV["OPENAI_URI_BASE"].presence || Setting.openai_uri_base.presence
+  end
+
   # Keep the provider's response budget and the PDF request parameter in sync.
   # @return [Boolean] whether native PDF vision uses max_completion_tokens
   def self.native_pdf_completion_limit?(model:, custom_provider:)

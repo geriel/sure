@@ -8,17 +8,25 @@
 <% end %>
 <% if manages_instance_settings || preview_features_enabled? %>
   <%= settings_section title: t(".general") do %>
+    <% llm_tab = Setting.llm_provider_tab %>
     <div class="space-y-6"
          data-controller="provider-settings"
-         data-provider-settings-active-value="<%= Setting.llm_provider %>">
+         data-provider-settings-active-value="<%= llm_tab %>">
       <% if manages_instance_settings %>
         <%= render "settings/hostings/llm_provider_selector" %>
-        <%= tag.div data: { "provider-settings-target": "panel", provider: "openai" },
-                    hidden: Setting.llm_provider != "openai" do %>
+        <%# Gemini is the OpenAI-compatible provider pointed at Google's endpoint:
+            its panel only adds guidance above the shared OpenAI-compatible fields,
+            which one panel serves for both tabs (data-provider lists both). %>
+        <%= tag.div data: { "provider-settings-target": "panel", provider: "gemini" },
+                    hidden: llm_tab != "gemini" do %>
+          <%= render "settings/hostings/gemini_settings" %>
+        <% end %>
+        <%= tag.div data: { "provider-settings-target": "panel", provider: "openai gemini" },
+                    hidden: llm_tab == "anthropic" do %>
           <%= render "settings/hostings/openai_settings" %>
         <% end %>
         <%= tag.div data: { "provider-settings-target": "panel", provider: "anthropic" },
-                    hidden: Setting.llm_provider != "anthropic" do %>
+                    hidden: llm_tab != "anthropic" do %>
           <%= render "settings/hostings/anthropic_settings" %>
         <% end %>
       <% end %>

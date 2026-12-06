@@ -21,6 +21,9 @@ class Setting < RailsSettings::Base
   field :anthropic_model, type: :string, default: ENV["ANTHROPIC_MODEL"]
   field :anthropic_base_url, type: :string, default: ENV["ANTHROPIC_BASE_URL"]
   field :llm_provider, type: :string, default: ENV.fetch("LLM_PROVIDER", "openai")
+  # Provider tabs on the self-hosting page. "gemini" is a preset of the
+  # OpenAI-compatible provider (see .llm_provider_tab), never stored as llm_provider.
+  LLM_PROVIDER_TABS = %w[openai gemini anthropic].freeze
 
   # Jev (TypeSafe) — a classification provider, not an LLM. Reachable either
   # through OpenRouter's Decisions API (the default) or TypeSafe's own endpoint.
@@ -359,6 +362,17 @@ class Setting < RailsSettings::Base
     # The env var wins over a stored choice, like the other AI settings.
     def llm_provider
       ENV["LLM_PROVIDER"].presence || raw_llm_provider
+    end
+
+    # The provider tab the self-hosting page shows as active. Gemini is not a
+    # stored provider of its own: it is the OpenAI-compatible provider pointed
+    # at Google's endpoint, so it is told apart by the base URL in effect.
+    # Anything that is not Anthropic, an unknown stored value included, is the
+    # OpenAI-compatible slot.
+    def llm_provider_tab
+      return "anthropic" if llm_provider.to_s.downcase == "anthropic"
+
+      Provider::Openai.gemini_endpoint?(Provider::Openai.configured_uri_base) ? "gemini" : "openai"
     end
 
     def onboarding_state

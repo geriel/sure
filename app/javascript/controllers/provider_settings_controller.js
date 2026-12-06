@@ -12,8 +12,11 @@ export default class extends Controller {
   static values = { active: String };
 
   activeValueChanged() {
+    // A panel may serve several providers (data-provider="openai gemini"):
+    // the Gemini tab reuses the OpenAI-compatible fields.
     this.panelTargets.forEach((panel) => {
-      panel.hidden = panel.dataset.provider !== this.activeValue;
+      const providers = panel.dataset.provider.split(/\s+/);
+      panel.hidden = !providers.includes(this.activeValue);
     });
 
     this.segmentTargets.forEach((segment) => {

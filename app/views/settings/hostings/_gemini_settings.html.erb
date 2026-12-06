@@ -1,0 +1,27 @@
+<%# Google Gemini is the OpenAI-compatible provider pointed at Google's endpoint
+    (Provider::Openai::GEMINI_URI_BASE). Picking the tab fills in that endpoint and
+    a default model (Settings::HostingsController#apply_openai_preset!); the key,
+    model and budget fields are the shared OpenAI-compatible ones shown below. %>
+<div class="space-y-4">
+  <div>
+    <h2 class="font-medium mb-1"><%= t(".title") %></h2>
+    <% if ENV["OPENAI_ACCESS_TOKEN"].present? %>
+      <p class="text-sm text-secondary"><%= t(".env_configured_message") %></p>
+    <% else %>
+      <% studio_link = link_to("Google AI Studio", "https://aistudio.google.com/apikey", target: "_blank", rel: "noopener noreferrer", class: "text-link underline") %>
+      <div class="text-secondary text-sm space-y-2">
+        <p><%= t(".description") %></p>
+        <ol class="list-decimal ml-6 space-y-1">
+          <li><%= t(".step_key_html", link: studio_link) %></li>
+          <li><%= t(".step_token") %></li>
+          <li><%= t(".step_model_html", model: tag.code(Provider::Openai::GEMINI_DEFAULT_MODEL)) %></li>
+          <li><%= t(".step_context") %></li>
+        </ol>
+      </div>
+    <% end %>
+  </div>
+
+  <%= render DS::Note.new(title: t(".free_tier_heading")) do %>
+    <p><%= t(".free_tier") %></p>
+  <% end %>
+</div>

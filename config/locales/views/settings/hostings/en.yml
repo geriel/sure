@@ -133,6 +133,7 @@ en:
         env_configured_message: Successfully configured through the LLM_PROVIDER environment variable.
         provider_label: Active LLM provider
         provider_openai: OpenAI
+        provider_gemini: Google Gemini
         provider_anthropic: Anthropic (Claude)
         provider_help: Switching providers takes effect on the next chat. Configure the active provider's credentials below.
         not_configured_hint: "Add a %{provider} API key below to activate it."
@@ -140,6 +141,16 @@ en:
         data_retention: API inputs are not used to train models by default; the providers' hosted APIs retain data for ~30 days for trust & safety. Custom or self-hosted endpoints follow your own policy.
         max_items_per_call_label: Max Items Per Batch (Optional)
         max_items_per_call_help: "Upper bound for auto-categorize / merchant detection batches. Default: 25. With OpenAI-compatible providers, larger batches are auto-sliced to fit the context window."
+      gemini_settings:
+        title: Google Gemini
+        description: Gemini runs through Google's OpenAI-compatible API, with the fields below. Picking this tab fills in Google's endpoint and a default model.
+        env_configured_message: Successfully configured through environment variables.
+        step_key_html: Create an API key in %{link}.
+        step_token: Paste it into Access Token below.
+        step_model_html: Model %{model} follows Google's current Flash model; you can name a specific one instead.
+        step_context: Raise Context Window to 32768 or more. The default of 2048 is sized for small local models and makes the chat forget the conversation.
+        free_tier_heading: Free tier
+        free_tier: Google's free tier has per-minute and per-day limits, and Google may use what you send, including the transactions the chat reads, to improve its products. Enabling billing on the Google Cloud project ends that use.
       anthropic_settings:
         title: Anthropic (Claude)
         description: Enter your Anthropic API key. Optionally point Base URL at AWS Bedrock or GCP Vertex.
