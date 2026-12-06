@@ -6,14 +6,10 @@
 name: Imagem (geriel)
 
 on:
+  # Sem paths-ignore: todo commit da producao precisa de imagem, porque o
+  # app-sure.sh instalar --redeploy publica o último commit da branch.
   push:
     branches: [producao]
-    paths-ignore:
-      - 'mobile/**'
-      - 'charts/**'
-      - 'desktop/**'
-      - 'docs/**'
-      - '**/*.md'
   workflow_dispatch:
 
 permissions:
