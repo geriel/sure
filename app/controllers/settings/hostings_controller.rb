@@ -267,9 +267,10 @@ class Settings::HostingsController < ApplicationController
     end
 
     if hosting_params.key?(:llm_provider)
-      provider = hosting_params[:llm_provider].to_s
-      if %w[openai anthropic].include?(provider)
-        Setting.llm_provider = provider
+      tab = hosting_params[:llm_provider].to_s
+      if Setting::LLM_PROVIDER_TABS.include?(tab)
+        apply_openai_preset!(tab) unless tab == "anthropic"
+        Setting.llm_provider = tab == "anthropic" ? "anthropic" : "openai"
       end
     end
 
@@ -586,6 +587,26 @@ class Settings::HostingsController < ApplicationController
       return if value == "********"
 
       Setting.public_send(:"#{param_key}=", value.presence)
+    end
+
+    # The OpenAI and Gemini tabs share the one OpenAI-compatible provider, so
+    # picking a tab re-points it: Gemini fills in Google's endpoint and, unless
+    # a Gemini model is already set, a default one; OpenAI clears them again.
+    # The API key is never touched, and neither is anything an env var pins.
+    def apply_openai_preset!(tab)
+      return if ENV["OPENAI_URI_BASE"].present?
+
+      on_gemini = Provider::Openai.gemini_endpoint?(Setting.openai_uri_base)
+      gemini_model = Setting.openai_model.to_s.start_with?("gemini")
+      model_pinned = ENV["OPENAI_MODEL"].present?
+
+      if tab == "gemini" && !on_gemini
+        Setting.openai_uri_base = Provider::Openai::GEMINI_URI_BASE
+        Setting.openai_model = Provider::Openai::GEMINI_DEFAULT_MODEL unless model_pinned || gemini_model
+      elsif tab == "openai" && on_gemini
+        Setting.openai_uri_base = nil
+        Setting.openai_model = nil if gemini_model && !model_pinned
+      end
     end
 
     def current_user_timezone

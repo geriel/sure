@@ -136,6 +136,7 @@ pt-BR:
         env_configured_message: Configurado com sucesso através da variável de ambiente LLM_PROVIDER.
         provider_label: Provedor de LLM ativo
         provider_openai: OpenAI
+        provider_gemini: Google Gemini
         provider_anthropic: Anthropic (Claude)
         provider_help: A troca de provedor passa a valer no próximo chat. Configure abaixo as credenciais do provedor ativo.
         not_configured_hint: Adicione abaixo uma chave de API da %{provider} para ativá-lo.
@@ -143,6 +144,16 @@ pt-BR:
         data_retention: Por padrão, os dados enviados à API não são usados para treinar modelos; as APIs hospedadas pelos provedores retêm os dados por cerca de 30 dias para fins de confiança e segurança. Endpoints personalizados ou auto-hospedados seguem a sua própria política.
         max_items_per_call_label: Máximo de itens por lote (opcional)
         max_items_per_call_help: "Limite superior dos lotes de categorização automática / detecção de estabelecimentos. Padrão: 25. Com provedores compatíveis com OpenAI, lotes maiores são divididos automaticamente para caber na janela de contexto."
+      gemini_settings:
+        title: Google Gemini
+        description: O Gemini funciona pela API do Google compatível com OpenAI, com os campos abaixo. Ao escolher esta aba, o endpoint do Google e um modelo padrão são preenchidos.
+        env_configured_message: Configurado com sucesso através de variáveis de ambiente.
+        step_key_html: Crie uma chave de API no %{link}.
+        step_token: Cole-a em Token de Acesso, abaixo.
+        step_model_html: O modelo %{model} acompanha o Flash atual do Google; você pode informar um específico no lugar dele.
+        step_context: Aumente a Janela de contexto para 32768 ou mais. O padrão de 2048 é pensado para modelos locais pequenos e faz o chat esquecer a conversa.
+        free_tier_heading: Cota gratuita
+        free_tier: A cota gratuita do Google tem limites por minuto e por dia, e o Google pode usar o que você envia, incluindo as transações que o chat consulta, para melhorar os produtos dele. Ativar o faturamento no projeto do Google Cloud encerra esse uso.
       anthropic_settings:
         title: Anthropic (Claude)
         description: Insira sua chave de API da Anthropic. Opcionalmente, aponte a URL base para o AWS Bedrock ou o GCP Vertex.

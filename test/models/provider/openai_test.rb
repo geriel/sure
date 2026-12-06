@@ -97,6 +97,24 @@ class Provider::OpenaiTest < ActiveSupport::TestCase
     end
   end
 
+  test "only Google's Gemini host counts as the Gemini endpoint" do
+    [ Provider::Openai::GEMINI_URI_BASE, "https://GenerativeLanguage.googleapis.com/v1beta/openai" ].each do |url|
+      assert Provider::Openai.gemini_endpoint?(url), url
+    end
+
+    [ nil, "", "https://api.openai.com/v1", "https://generativelanguage.googleapis.com.example.com/v1beta/openai/",
+      "https://openrouter.ai/api/v1", "not a url" ].each do |url|
+      assert_not Provider::Openai.gemini_endpoint?(url), url.inspect
+    end
+  end
+
+  test "the Gemini preset is a custom OpenAI-compatible endpoint" do
+    gemini = Provider::Openai.new("test-token", uri_base: Provider::Openai::GEMINI_URI_BASE, model: Provider::Openai::GEMINI_DEFAULT_MODEL)
+
+    assert gemini.custom_provider?
+    assert_equal Provider::Openai::GEMINI_DEFAULT_MODEL, gemini.default_model
+  end
+
   test "effective_model uses Setting when ENV is unset" do
     Setting.stubs(:openai_model).returns("llama3")
     with_env_overrides("OPENAI_MODEL" => nil) do

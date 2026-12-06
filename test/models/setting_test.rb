@@ -224,6 +224,35 @@ class SettingTest < ActiveSupport::TestCase
     Setting.llm_provider = original
   end
 
+  test "llm_provider_tab tells the Gemini preset apart by the base URL in effect" do
+    original_provider = Setting.raw_llm_provider
+    original_uri_base = Setting.openai_uri_base
+
+    with_env_overrides("LLM_PROVIDER" => nil, "OPENAI_URI_BASE" => nil) do
+      Setting.llm_provider = "openai"
+      Setting.openai_uri_base = nil
+      assert_equal "openai", Setting.llm_provider_tab
+
+      Setting.openai_uri_base = Provider::Openai::GEMINI_URI_BASE
+      assert_equal "gemini", Setting.llm_provider_tab
+
+      Setting.llm_provider = "anthropic"
+      assert_equal "anthropic", Setting.llm_provider_tab
+
+      Setting.llm_provider = "bogus"
+      assert_equal "gemini", Setting.llm_provider_tab, "an unknown stored value is the OpenAI-compatible slot"
+    end
+
+    Setting.llm_provider = "openai"
+    Setting.openai_uri_base = nil
+    with_env_overrides("LLM_PROVIDER" => nil, "OPENAI_URI_BASE" => Provider::Openai::GEMINI_URI_BASE) do
+      assert_equal "gemini", Setting.llm_provider_tab, "the env var wins over the stored base URL"
+    end
+  ensure
+    Setting.llm_provider = original_provider
+    Setting.openai_uri_base = original_uri_base
+  end
+
   test "enabled_securities_providers falls back to twelve_data when nothing is configured" do
     with_env_overrides("SECURITIES_PROVIDERS" => nil, "SECURITIES_PROVIDER" => nil) do
       assert_equal [ "twelve_data" ], Setting.enabled_securities_providers

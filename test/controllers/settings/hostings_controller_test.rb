@@ -908,7 +908,7 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
       get settings_hosting_url
 
       assert_select "input[name=?]", "setting[llm_max_items_per_call]", count: 1
-      assert_select "[data-provider=openai] input[name=?]", "setting[llm_max_items_per_call]", count: 0
+      assert_select "[data-provider~=openai] input[name=?]", "setting[llm_max_items_per_call]", count: 0
     end
   end
 
@@ -935,6 +935,123 @@ class Settings::HostingsControllerTest < ActionDispatch::IntegrationTest
 
       assert_equal "openai", Setting.llm_provider
     end
+  end
+
+  test "picking the Gemini tab points the OpenAI-compatible provider at Google and keeps the key" do
+    with_self_hosting do
+      with_env_overrides("OPENAI_URI_BASE" => nil, "OPENAI_MODEL" => nil, "LLM_PROVIDER" => nil) do
+        Setting.llm_provider = "anthropic"
+        Setting.openai_access_token = "google-key"
+        Setting.openai_uri_base = nil
+        Setting.openai_model = "gpt-4.1"
+
+        patch settings_hosting_url, params: { setting: { llm_provider: "gemini" } }
+
+        assert_equal "openai", Setting.raw_llm_provider, "gemini is a preset, never stored as the provider"
+        assert_equal Provider::Openai::GEMINI_URI_BASE, Setting.openai_uri_base
+        assert_equal Provider::Openai::GEMINI_DEFAULT_MODEL, Setting.openai_model
+        assert_equal "google-key", Setting.openai_access_token
+        assert_equal "gemini", Setting.llm_provider_tab
+      end
+    end
+  ensure
+    Setting.openai_uri_base = nil
+    Setting.openai_model = nil
+  end
+
+  test "picking the Gemini tab keeps a Gemini model already chosen" do
+    with_self_hosting do
+      with_env_overrides("OPENAI_URI_BASE" => nil, "OPENAI_MODEL" => nil, "LLM_PROVIDER" => nil) do
+        Setting.openai_uri_base = nil
+        Setting.openai_model = "gemini-3.8-flash"
+
+        patch settings_hosting_url, params: { setting: { llm_provider: "gemini" } }
+
+        assert_equal Provider::Openai::GEMINI_URI_BASE, Setting.openai_uri_base
+        assert_equal "gemini-3.8-flash", Setting.openai_model
+      end
+    end
+  ensure
+    Setting.openai_uri_base = nil
+    Setting.openai_model = nil
+  end
+
+  test "picking the OpenAI tab clears the Gemini endpoint and model but not the key" do
+    with_self_hosting do
+      with_env_overrides("OPENAI_URI_BASE" => nil, "OPENAI_MODEL" => nil, "LLM_PROVIDER" => nil) do
+        Setting.llm_provider = "openai"
+        Setting.openai_access_token = "some-key"
+        Setting.openai_uri_base = Provider::Openai::GEMINI_URI_BASE
+        Setting.openai_model = "gemini-3.8-flash"
+
+        patch settings_hosting_url, params: { setting: { llm_provider: "openai" } }
+
+        assert_equal "openai", Setting.llm_provider
+        assert_nil Setting.openai_uri_base
+        assert_nil Setting.openai_model
+        assert_equal "some-key", Setting.openai_access_token
+        assert_equal "openai", Setting.llm_provider_tab
+      end
+    end
+  ensure
+    Setting.openai_uri_base = nil
+    Setting.openai_model = nil
+  end
+
+  test "picking the OpenAI tab leaves another custom endpoint alone" do
+    with_self_hosting do
+      with_env_overrides("OPENAI_URI_BASE" => nil, "OPENAI_MODEL" => nil, "LLM_PROVIDER" => nil) do
+        Setting.openai_uri_base = "http://localhost:11434/v1"
+        Setting.openai_model = "llama3"
+
+        patch settings_hosting_url, params: { setting: { llm_provider: "openai" } }
+
+        assert_equal "http://localhost:11434/v1", Setting.openai_uri_base
+        assert_equal "llama3", Setting.openai_model
+      end
+    end
+  ensure
+    Setting.openai_uri_base = nil
+    Setting.openai_model = nil
+  end
+
+  test "a base URL pinned by env is not re-pointed by the tabs" do
+    with_self_hosting do
+      with_env_overrides("OPENAI_URI_BASE" => "http://localhost:11434/v1", "OPENAI_MODEL" => nil, "LLM_PROVIDER" => nil) do
+        Setting.openai_uri_base = nil
+        Setting.openai_model = "llama3"
+
+        patch settings_hosting_url, params: { setting: { llm_provider: "gemini" } }
+
+        assert_nil Setting.openai_uri_base
+        assert_equal "llama3", Setting.openai_model
+      end
+    end
+  ensure
+    Setting.openai_uri_base = nil
+    Setting.openai_model = nil
+  end
+
+  test "the Gemini tab is shown active, with its guidance, when the base URL is Google's" do
+    with_self_hosting do
+      with_env_overrides("OPENAI_URI_BASE" => nil, "LLM_PROVIDER" => nil) do
+        Setting.llm_provider = "openai"
+        Setting.openai_uri_base = Provider::Openai::GEMINI_URI_BASE
+        Setting.openai_model = "gemini-3.8-flash"
+
+        get settings_hosting_url
+
+        assert_response :success
+        assert_select "select[name=?] option[selected][value=?]", "setting[llm_provider]", "gemini"
+        assert_select "[data-provider=gemini]:not([hidden]) a[href=?]", "https://aistudio.google.com/apikey"
+        assert_select "[data-provider='openai gemini']:not([hidden]) input[name=?]", "setting[openai_access_token]", count: 1
+        assert_select "[data-provider=anthropic][hidden]"
+        assert_no_match(/translation missing/i, @response.body)
+      end
+    end
+  ensure
+    Setting.openai_uri_base = nil
+    Setting.openai_model = nil
   end
 
   test "can update openai uri base and model together when self hosting is enabled" do

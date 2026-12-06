@@ -1,7 +1,7 @@
 <%
-  active = Setting.llm_provider.to_s.downcase == "anthropic" ? "anthropic" : "openai"
+  active = Setting.llm_provider_tab
   locked = ENV["LLM_PROVIDER"].present?
-  providers = [ [ "openai", t(".provider_openai") ], [ "anthropic", t(".provider_anthropic") ] ]
+  providers = Setting::LLM_PROVIDER_TABS.map { |key| [ key, t(".provider_#{key}") ] }
   active_configured = active == "anthropic" ? Provider::Anthropic.configured? : Provider::Openai.configured?
 %>
 
