@@ -13,11 +13,10 @@ class GoalProjectionChartTest < ApplicationSystemTestCase
 
   setup do
     @user = users(:family_admin)
-    # Goals sit behind the preview gate.
-    @user.update!(
-      preferences: (@user.preferences || {}).merge("preview_features_enabled" => true),
-      show_ai_sidebar: false
-    )
+    # Goals sit behind the preview gate. The menu is hidden because the axis
+    # picks its ticks from the chart's width: narrower, a two-year goal gets
+    # yearly ones, none of which falls on its end date.
+    @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true, "nav_hidden" => true))
     # Sign in on the real clock. A session dated TODAY is idle past
     # Session::INACTIVITY_TIMEOUT by the real clock, so any request the browser
     # makes between travel_to blocks would end it and land on the login page.

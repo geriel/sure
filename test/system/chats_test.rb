@@ -3,6 +3,7 @@ require "application_system_test_case"
 class ChatsTest < ApplicationSystemTestCase
   setup do
     @user = users(:family_admin)
+    @user.update_layout_preferences("assistant_panel_open" => true)
     login_as(@user)
   end
 

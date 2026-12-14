@@ -40,7 +40,7 @@ class DialogBackTest < ApplicationSystemTestCase
   # closes it natively, without the controller's close.
   test "a modal closed with Escape before leaving the list stays closed on Back" do
     visit transactions_url
-    click_on I18n.t("transactions.index.new_transaction")
+    within("#main") { click_on I18n.t("transactions.index.new_transaction") }
     assert_selector "turbo-frame#modal dialog[open]"
     page.send_keys(:escape)
     assert_no_selector "dialog[open]"

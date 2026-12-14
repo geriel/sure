@@ -213,18 +213,19 @@ class PortfoliosControllerTest < ActionDispatch::IntegrationTest
   end
 
   # Portfolio is the only desktop-only entry, so every other item still
-  # reaches both bars: the mobile bar is the desktop rail without Portfolio,
-  # plus the mobile-only Assistant.
-  test "every other nav item still renders in both bars" do
+  # reaches phones: the first two on the bottom bar and the rest, plus the
+  # mobile-only Assistant, in the sheet its More button opens.
+  test "every other nav item is also reachable on a phone" do
     get root_path
     assert_response :success
 
-    desktop = css_select("ul li a").map { |link| link["href"] }
-    mobile = css_select("nav[data-viewport-target=bottomNav] a").map { |link| link["href"] }
+    desktop = css_select("[data-app-layout-target=nav] ul li a").map { |link| link["href"] }
+    bar = css_select("nav[data-viewport-target=bottomNav] a").map { |link| link["href"] }
+    sheet = css_select("dialog#mobile-more a").map { |link| link["href"] }
 
     assert_includes desktop, portfolio_path
-    assert_equal desktop - [ portfolio_path ], mobile - [ chats_path ]
-    assert_includes mobile, chats_path if @family.assistant_enabled?
+    assert_equal desktop - [ portfolio_path ], bar + sheet - [ new_transaction_path, chats_path, accounts_path(return_to: root_path) ]
+    assert_includes sheet, chats_path if @family.assistant_enabled?
   end
 
   test "accounts grid links every countable investment account to its holdings tab and skips excluded shares" do

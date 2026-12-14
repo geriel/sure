@@ -83,9 +83,6 @@ class CashFlowTest < ApplicationSystemTestCase
   end
 
   test "bars labels Enter and Space share zoom and transaction actions" do
-    # With the assistant panel open the chart is ~500px wide, and Sankey
-    # Shopping's label would cover Cash Flow's, so it yields; give it room.
-    @user.update!(show_ai_sidebar: false)
     sign_in @user
     [ :bar, :label, :enter, :space ].each do |activation|
       visit root_path(start_date: @month.iso8601, end_date: Date.current.iso8601)
@@ -234,7 +231,7 @@ class CashFlowTest < ApplicationSystemTestCase
     # Tracking stopped when the page was cached for the visit and must be
     # live again: the graph fetched after the morph counts as a display.
     install_posthog_fake
-    find("#cashflow-preview").scroll_to(:center)
+    page.execute_script("document.querySelector('#cashflow-preview').scrollIntoView({ block: 'center' })")
     assert_event_count "sankey_preview_displayed", 1
   end
 
@@ -265,7 +262,7 @@ class CashFlowTest < ApplicationSystemTestCase
     sign_in @user
     assert_selector "#cashflow-preview svg .sankey-link"
     install_posthog_fake
-    find("#cashflow-preview").scroll_to(:center)
+    page.execute_script("document.querySelector('#cashflow-preview').scrollIntoView({ block: 'center' })")
     assert_selector "#cashflow-preview [data-preview-sankey-chart-target='chart'] svg"
     assert_event_count "sankey_preview_displayed", 1
     page.execute_script("document.dispatchEvent(new Event('posthog:ready'))")
@@ -335,7 +332,7 @@ class CashFlowTest < ApplicationSystemTestCase
     install_posthog_fake
     assert_event_count "sankey_preview_displayed", 0
     section.find("[data-dashboard-section-target='button']").click
-    find("#cashflow-preview").scroll_to(:center)
+    page.execute_script("document.querySelector('#cashflow-preview').scrollIntoView({ block: 'center' })")
     assert_event_count "sankey_preview_displayed", 1
     within "#cashflow-preview" do
       find_button("Expand", enable_aria_label: true).send_keys(:enter)
@@ -391,7 +388,7 @@ class CashFlowTest < ApplicationSystemTestCase
         };
         document.dispatchEvent(new Event('posthog:ready'));
       JS
-      find("#cashflow-preview").scroll_to(:center)
+      page.execute_script("document.querySelector('#cashflow-preview').scrollIntoView({ block: 'center' })")
       assert_event_count "sankey_preview_displayed", 1
       within "#cashflow-preview" do
         click_button "Expand", enable_aria_label: true
@@ -467,12 +464,15 @@ class CashFlowTest < ApplicationSystemTestCase
       preview.dispatchEvent(new CustomEvent('cash-flow:state', { detail: { state: 'content', ready: true, graph } }));
     JS
     assert_selector "#cashflow-preview[data-sankey-comparison='match']"
+    # The buttons' background takes a moment to change.
+    wait_until { background.call(negative) == neutral }
     assert_not_equal neutral, background.call(positive)
     assert_equal neutral, background.call(negative)
     page.execute_script(<<~JS)
       document.querySelector('#cashflow-preview').dispatchEvent(new CustomEvent('cash-flow:state', { detail: { state: 'loading', ready: false } }));
     JS
     assert_selector "#cashflow-preview[data-sankey-comparison='']"
+    wait_until { background.call(positive) == neutral }
     assert_equal neutral, background.call(positive)
     assert_equal neutral, background.call(negative)
   end
