@@ -861,6 +861,24 @@ class User < ApplicationRecord
     nil
   end
 
+  # What the person chose to hide or keep open around the page content. All of
+  # them start false: the menu and the net worth card shown, the assistant
+  # (which floats over the page) closed.
+  LAYOUT_PREFERENCES = %w[nav_hidden assistant_panel_open net_worth_card_hidden].freeze
+
+  LAYOUT_PREFERENCES.each do |key|
+    define_method("#{key}?") { preferences&.dig(key) == true }
+  end
+
+  def update_layout_preferences(values)
+    changes = values.to_h.stringify_keys.slice(*LAYOUT_PREFERENCES)
+    return if changes.empty?
+
+    with_locked_preferences do |prefs|
+      changes.each { |key, value| prefs[key] = ActiveModel::Type::Boolean.new.cast(value) == true }
+    end
+  end
+
   # Dashboard preferences management
   def dashboard_section_collapsed?(section_key)
     preferences&.dig("collapsed_sections", section_key) == true
@@ -870,8 +888,13 @@ class User < ApplicationRecord
     preferences&.[]("section_order") || default_dashboard_section_order
   end
 
+  # The home already shows these two above the widgets (the net worth card and
+  # the ring of expenses), so they start hidden. Customizing the dashboard
+  # brings them back, and from then on the saved list decides.
+  DEFAULT_HIDDEN_DASHBOARD_SECTIONS = %w[net_worth_chart outflows_donut].freeze
+
   def dashboard_hidden_sections
-    preferences&.[]("hidden_sections") || []
+    preferences&.[]("hidden_sections") || DEFAULT_HIDDEN_DASHBOARD_SECTIONS
   end
 
   # Adds or removes one key rather than taking the whole list, so a stale tab
@@ -1102,8 +1125,8 @@ class User < ApplicationRecord
     # The dashboard only sends the order of the widgets it rendered, so put
     # each hidden widget back after the one it followed before.
     def keep_hidden_sections_in_order(new_order, old_order)
-      hidden = dashboard_hidden_sections
-      (old_order & hidden).reduce(new_order - hidden) do |order, key|
+      hidden = dashboard_hidden_sections - new_order
+      (old_order & hidden).reduce(new_order.dup) do |order, key|
         predecessor = old_order[0...old_order.index(key)].reverse.find { |k| order.include?(k) }
         order.insert(predecessor ? order.index(predecessor) + 1 : 0, key)
       end

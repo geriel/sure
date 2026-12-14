@@ -1,0 +1,113 @@
+<%# locals: (row:, plan:, editable:) %>
+<%
+  budget_category = row.budget_category
+  category = row.category
+  name = category.display_name
+  can_edit = editable && !row.uncategorized?
+  currency = Money::Currency.new(plan.budget.currency)
+  form_id = dom_id(budget_category, :home_goal)
+  status_icon, icon_color, status_class =
+    case row.status
+    when :over then [ "circle-alert", "destructive", "text-destructive font-semibold" ]
+    when :ahead then [ "gauge", "warning", "text-primary font-semibold" ]
+    when :no_goal then [ "circle-dashed", "current", "text-secondary" ]
+    when :not_started then [ "target", "current", "text-secondary" ]
+    else [ "check", "current", "text-secondary" ]
+    end
+%>
+
+<li class="plan-row group/row relative rounded-xl px-3 pt-3 @2xl:py-0 hover:bg-container-hover"
+    data-controller="plan-goal"
+    data-action="keydown.esc->plan-goal#cancel">
+  <%= link_to budget_budget_category_path(plan.budget, budget_category, **budget_owner_query),
+        class: "plan-row__name flex items-center gap-3 min-w-0 rounded-lg focus-ring",
+        data: { turbo_frame: "drawer", turbo_prefetch: false } do %>
+    <% if category.lucide_icon.present? %>
+      <%= render DS::FilledIcon.new(icon: category.lucide_icon, hex_color: category.color, size: "lg", rounded: true) %>
+    <% else %>
+      <%= render DS::FilledIcon.new(variant: :text, text: name, hex_color: category.color, size: "lg", rounded: true) %>
+    <% end %>
+    <span class="min-w-0">
+      <span class="block font-semibold text-primary truncate"><%= name %></span>
+      <span class="flex items-center gap-1 text-xs whitespace-nowrap <%= status_class %>">
+        <%= icon(status_icon, size: "xs", color: icon_color) %>
+        <%= t(".status.#{row.status}") %>
+      </span>
+    </span>
+  <% end %>
+
+  <p class="plan-row__spent text-sm font-bold text-primary text-right tabular-nums whitespace-nowrap privacy-sensitive">
+    <span class="sr-only"><%= t(".spent") %></span>
+    <%= format_money(row.spent_money) %>
+  </p>
+
+  <div class="plan-row__goal text-right">
+    <p class="text-xs @2xl:text-sm font-medium text-secondary @2xl:text-primary tabular-nums whitespace-nowrap privacy-sensitive" data-plan-goal-target="display">
+      <span class="sr-only"><%= t(".goal") %></span>
+      <% if row.goal? %>
+        <span class="@2xl:hidden" aria-hidden="true"><%= t(".of") %></span>
+        <%= format_money(row.goal_money) %>
+        <% if row.rolled_over? %>
+          <span class="block text-xs font-normal text-subdued"><%= t(".carried", amount: format_money(row.carried_money)) %></span>
+        <% end %>
+      <% else %>
+        <span aria-hidden="true">–</span>
+      <% end %>
+    </p>
+
+    <% if can_edit %>
+      <%= form_with url: budget_budget_category_path(plan.budget, budget_category, **budget_owner_query),
+            method: :patch,
+            id: form_id,
+            html: { hidden: true },
+            data: { plan_goal_target: "form", action: "focusout->plan-goal#leave" } do |f| %>
+        <%= hidden_field_tag :return_to, "home", id: nil %>
+        <%= number_field_tag "budget_category[budgeted_spending]",
+              number_with_precision(budget_category[:budgeted_spending], precision: currency.default_precision, separator: ".", delimiter: ""),
+              id: nil,
+              min: 0,
+              step: currency.step,
+              autocomplete: "off",
+              aria: { label: t(".goal_for", name: name) },
+              class: "w-28 @2xl:w-full h-9 px-3 rounded-full border-0 bg-container text-right text-base lg:text-sm font-semibold text-primary ring-2 ring-inset ring-brand focus:ring-brand [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none",
+              data: { plan_goal_target: "input" } %>
+      <% end %>
+    <% end %>
+  </div>
+
+  <div class="plan-row__bar">
+    <%= render "pages/dashboard/month_plan/bar", percent: row.percent, status: row.status, today_percent: plan.today_percent %>
+  </div>
+
+  <p class="plan-row__left hidden @2xl:block text-sm font-medium text-right tabular-nums whitespace-nowrap privacy-sensitive <%= row.over? ? "text-destructive" : "text-primary" %>">
+    <span class="sr-only"><%= t(".remaining") %></span>
+    <%= row.goal? ? format_money(row.remaining_money) : "–" %>
+  </p>
+
+  <div class="plan-row__edit">
+    <% if can_edit %>
+      <span data-plan-goal-target="editButton">
+        <%= render DS::Button.new(
+              variant: "icon",
+              size: "sm",
+              icon: "pencil",
+              type: "button",
+              aria_label: t(".edit_goal", name: name),
+              title: t(".edit_goal", name: name),
+              data: { action: "plan-goal#edit" }
+            ) %>
+      </span>
+      <span data-plan-goal-target="saveButton" hidden>
+        <%= render DS::Button.new(
+              variant: "icon",
+              size: "sm",
+              icon: "check",
+              type: "submit",
+              form: form_id,
+              aria_label: t(".save_goal", name: name),
+              title: t(".save_goal", name: name)
+            ) %>
+      </span>
+    <% end %>
+  </div>
+</li>

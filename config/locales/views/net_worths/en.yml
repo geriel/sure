@@ -1,0 +1,22 @@
+---
+en:
+  composition_slice:
+    rest:
+      one: 1 other
+      other: "%{count} others"
+  net_worths:
+    card:
+      title: Net worth
+      hide: Hide
+      show: Show
+    figures:
+      no_change: No change
+      more: "%{amount} more"
+      less: "%{amount} less"
+      no_data: No data for the chart yet.
+      range: Chart range
+      ranges:
+        month: 1M
+        quarter: 3M
+        year: 1Y
+        all: All

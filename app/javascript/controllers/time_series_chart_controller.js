@@ -9,6 +9,9 @@ export default class extends Controller {
   static values = {
     data: Object,
     strokeWidth: { type: Number, default: 2 },
+    // Drawn in this color instead of the trend's, for a chart on a colored
+    // panel where the trend colors don't read.
+    lineColor: String,
     useLabels: { type: Boolean, default: true },
     useTooltip: { type: Boolean, default: true },
     selectable: { type: Boolean, default: false },
@@ -224,14 +227,14 @@ export default class extends Controller {
       .append("stop")
       .attr("class", "start-color")
       .attr("offset", "0%")
-      .attr("stop-color", this.dataValue.trend.color);
+      .attr("stop-color", this._trendColor);
 
     // Second stop - trend color right before split
     gradient
       .append("stop")
       .attr("class", "split-before")
       .attr("offset", "100%")
-      .attr("stop-color", this.dataValue.trend.color);
+      .attr("stop-color", this._trendColor);
 
     // Third stop - gray color right after split
     gradient
@@ -972,7 +975,7 @@ export default class extends Controller {
   }
 
   get _trendColor() {
-    return this.dataValue.trend.color;
+    return this.lineColorValue || this.dataValue.trend.color;
   }
 
   get _d3Line() {

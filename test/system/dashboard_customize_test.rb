@@ -3,6 +3,7 @@ require "application_system_test_case"
 class DashboardCustomizeTest < ApplicationSystemTestCase
   setup do
     @user = users(:family_admin)
+    @user.update_dashboard_section_hidden("net_worth_chart", false)
   end
 
   test "hides a widget from the keyboard and adds it back" do

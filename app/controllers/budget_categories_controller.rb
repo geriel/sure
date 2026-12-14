@@ -51,6 +51,12 @@ class BudgetCategoriesController < ApplicationController
     Budget::RolloverCalculator.new(family: @budget.family, user: @budget.user).recompute!
     @budget_category.reload
 
+    # The home edits goals in place and shows figures this page's streams don't
+    # reach, so it goes back to itself.
+    if params[:return_to] == "home"
+      return redirect_back fallback_location: root_path(plan_month: @budget, **budget_owner_query), status: :see_other
+    end
+
     respond_to do |format|
       format.turbo_stream
       format.html { redirect_to budget_budget_categories_path(@budget, **budget_owner_query) }

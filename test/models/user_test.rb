@@ -914,7 +914,11 @@ class UserTest < ActiveSupport::TestCase
 
   test "update_dashboard_section_hidden hides and re-adds a section without touching other preferences" do
     @user.update!(preferences: { "section_order" => %w[balance_sheet net_worth_chart] })
-    assert_equal [], @user.dashboard_hidden_sections
+    assert_equal User::DEFAULT_HIDDEN_DASHBOARD_SECTIONS, @user.dashboard_hidden_sections, "what the home already shows above starts hidden"
+
+    @user.update_dashboard_section_hidden("net_worth_chart", false)
+    @user.update_dashboard_section_hidden("outflows_donut", false)
+    assert_equal [], @user.reload.dashboard_hidden_sections
 
     @user.update_dashboard_section_hidden("net_worth_chart", true)
     @user.update_dashboard_section_hidden("net_worth_chart", true)
@@ -992,7 +996,8 @@ class UserTest < ActiveSupport::TestCase
     @user.update_dashboard_preferences({ "section_order" => %w[balance_sheet] })
     @user.reload
 
-    assert_equal %w[balance_sheet], @user.preferences["section_order"]
+    assert_equal %w[outflows_donut net_worth_chart balance_sheet], @user.preferences["section_order"],
+      "the two widgets hidden by default keep their place"
   end
 
   test "handles empty preferences gracefully for reports methods" do

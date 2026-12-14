@@ -16,6 +16,8 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "dashboard renders the net worth chart as drag-selectable, opting it out of card drag-and-drop" do
+    @user.update_dashboard_section_hidden("net_worth_chart", false)
+
     get root_path
 
     assert_response :ok
@@ -147,13 +149,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     patch dashboard_section_hidden_path("net_worth_chart"), params: { hidden: true }
 
     assert_redirected_to root_path(customize: true, hidden_section: "net_worth_chart")
-    assert_equal %w[net_worth_chart], @user.reload.dashboard_hidden_sections
+    assert_includes @user.reload.dashboard_hidden_sections, "net_worth_chart"
 
     patch dashboard_section_hidden_path("net_worth_chart"), params: { hidden: false }
 
     assert_redirected_to root_path(customize: true, shown_section: "net_worth_chart")
 
-    assert_equal [], @user.reload.dashboard_hidden_sections
+    assert_not_includes @user.reload.dashboard_hidden_sections, "net_worth_chart"
   end
 
   test "update_section_hidden keeps the dashboard's view params and focuses the changed widget" do
@@ -246,7 +248,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "dashboard skips the data queries of hidden widgets" do
+    @user.update_dashboard_section_hidden("net_worth_chart", false)
     %w[cashflow_sankey outflows_donut cashflow_donut money_flow spending_trend].each { |key| @user.update_dashboard_section_hidden(key, true) }
+    without_month_plan
     IncomeStatement.any_instance.expects(:income_totals).never
     IncomeStatement.any_instance.expects(:expense_totals).never
     IncomeStatement.any_instance.expects(:net_category_totals).never
@@ -262,10 +266,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "update_section_hidden rejects unknown sections" do
-    patch dashboard_section_hidden_path("not_a_widget"), params: { hidden: true }
+    assert_no_changes -> { @user.reload.dashboard_hidden_sections } do
+      patch dashboard_section_hidden_path("not_a_widget"), params: { hidden: true }
+    end
 
     assert_response :not_found
-    assert_equal [], @user.reload.dashboard_hidden_sections
   end
 
   test "update_preferences ignores malformed dashboard_section_layout without erroring" do
@@ -283,6 +288,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     # second period's totals; only the widgets sharing the dashboard period
     # are under test here.
     @user.update_dashboard_section_hidden("cashflow_donut", true)
+    without_month_plan
     income_statement = IncomeStatement.new(@family)
     IncomeStatement.stubs(:new).returns(income_statement)
 
@@ -478,6 +484,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     account = @family.accounts.create!(name: "RON account", balance: 0, currency: "RON", accountable: Depository.new)
     category = @family.categories.create!(name: "Shopping", color: "#FF5733")
     create_transaction(account: account, name: "Shopping trip", amount: 1234.56, currency: "RON", category: category)
+    @user.update_dashboard_section_hidden("outflows_donut", false)
 
     get root_path
 
@@ -1544,6 +1551,12 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   private
+    # For tests that count the widgets' own queries: the plan above them runs
+    # the same statement for its month.
+    def without_month_plan
+      PagesController.any_instance.stubs(:load_month_plan_home)
+    end
+
     def assert_cashflow_preview_opt_in(checked:)
       assert_select "form[action='#{dashboard_preferences_path}'][data-controller='auto-submit-form']" do
         assert_select "label[for='cashflow_preview_enabled']", text: /#{Regexp.escape(I18n.t("pages.dashboard.cashflow_preview.opt_in_title"))}/

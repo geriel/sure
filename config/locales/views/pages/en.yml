@@ -38,6 +38,97 @@ en:
       heading: Terms of Service
       placeholder: Terms of service content will be displayed here.
     dashboard:
+      greeting: Hi, %{name}
+      analysis: Analysis
+      month_plan:
+        title: Month plan
+        today: Today
+        yesterday: Yesterday
+        header:
+          month: Plan month
+          previous_month: Previous month
+          next_month: Next month
+          this_month: This month
+        summary:
+          label: Plan summary
+          income: Income this month
+          expected_income: Expected income
+          planned_spending: Planned spending
+          planned_balance: Planned balance
+          planned_savings: Planned savings
+          no_income: No income
+        plan:
+          label: Budget by category
+          spent: Spent so far
+          spent_past: Spent in the month
+          planned: Planned for the month
+          of_planned_html: of %{amount} planned
+          above_plan: over the plan
+          below_plan: under the plan
+          per_day: "%{amount} a day"
+          per_day_hint: is what fits until %{date}
+          per_day_hint_future: on average, if you follow the plan
+          today: Today, %{day}
+          no_goals: No category has a goal this month. Open the budget to distribute the planned amount.
+          overallocated_html: Category goals add up to %{amount} more than the month's plan.
+          edit_plan: Edit plan
+          open_budget: Open full budget
+          columns:
+            category: Category
+            spent: Spent
+            goal: Goal
+            remaining: Left
+        row:
+          spent: Spent
+          goal: Goal
+          remaining: Left
+          of: of
+          carried: "+ %{amount} from last month"
+          goal_for: Goal for %{name}
+          edit_goal: Edit the goal for %{name}
+          save_goal: Save the goal for %{name}
+          status:
+            over: Over the goal
+            ahead: Ahead of pace
+            on_track: On pace
+            fixed: Fixed cost
+            within: Within the goal
+            no_goal: No goal
+            not_started: Not started yet
+        empty:
+          label: Month budget
+          title: This month has no plan yet
+          description: Set how much you intend to spend and follow each category day by day.
+          description_read_only: The person who shared this budget hasn't set this month's plan yet.
+          set_up: Create the plan
+        ring:
+          label: Composition
+          expenses: Expenses
+          income: Income
+          assets: Net worth
+          share: "%{percent} of the total"
+          center:
+            expenses: Spent this month
+            planned: Planned
+            income: Received this month
+            assets: Net worth
+          empty:
+            expenses: No expenses this month.
+            income: No income this month.
+            assets: No assets yet.
+          spotlight:
+            over_html: "%{name} is %{amount} over its goal."
+            ahead_html: "%{name} has used %{percent} of the month's goal."
+          debts_html: You own %{assets}. Debts, %{debts}, are already taken off the figure in the center.
+        upcoming_bills:
+          title: Upcoming bills
+          all: See all
+          overdue: "Overdue, %{date}"
+          empty: No bills due in the coming weeks.
+        recent_entries:
+          title: Recent transactions
+          all: See all
+          empty: No transactions yet.
       welcome: "Welcome back, %{name}"
       subtitle: "Here's what's happening with your finances"
       new: "New"

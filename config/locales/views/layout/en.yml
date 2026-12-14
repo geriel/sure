@@ -2,6 +2,22 @@
 en:
   layouts:
     application:
+      accounts: Accounts
+      close_accounts: Close accounts
+      close_assistant: Close the assistant
+      dock_autohide: Hide the bar while scrolling
+      dock_autohide_hint: It comes back when you scroll up
+      help: Community help
+      hide_menu: Hide menu
+      main_nav: Main menu
+      more: More
+      new_transaction: New transaction
+      settings: Settings
+      show_menu: Show menu
+      show_net_worth: Show net worth
+      show_net_worth_hint: The card at the top of your home screen
+      toggle_accounts: Show or hide accounts
+      toggle_assistant: Open or close the assistant
       insights: Insights
       privacy_mode: Toggle privacy mode
       resize_left_sidebar: Resize the accounts sidebar

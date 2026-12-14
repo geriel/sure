@@ -30,7 +30,7 @@ class DS::ExpandToggle < DesignSystemComponent
   # icon, 8px padding (32px total with the 16px icon), the same border and
   # background as the previous labelled button. The sidebar call site appends
   # `shrink-0` so the button does not compress next to the flex-1 "New" link.
-  DEFAULT_CLASSES = "inline-flex items-center justify-center rounded-lg border border-primary bg-container p-2 text-primary hover:bg-surface-inset transition-colors"
+  DEFAULT_CLASSES = "inline-flex items-center justify-center rounded-full border border-primary bg-container p-2 text-primary hover:bg-surface-inset transition-colors"
 
   attr_reader :expand_label, :collapse_label, :data, :extra_classes
 

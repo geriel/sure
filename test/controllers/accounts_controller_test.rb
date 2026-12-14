@@ -44,9 +44,10 @@ class AccountsControllerTest < ActionDispatch::IntegrationTest
   end
 
   # Opening the account groups makes the list scroll; reserving the scrollbar's
-  # space keeps the sidebar from shifting sideways when it appears.
+  # space keeps the sidebar from shifting sideways when it appears. (On the home
+  # the accounts scroll with the page, so there is no list to reserve it in.)
   test "the sidebar keeps room for its scrollbar" do
-    get root_url
+    get transactions_url
 
     assert_select "#sidebar-scroll[class*='[scrollbar-gutter:stable]']"
   end

@@ -1,0 +1,42 @@
+<%# locals: (inline: false) %>
+<%# The accounts column, on the right of the page. Its Stimulus targets keep the
+    "left sidebar" name that the resize, toggle and preference code share.
+
+    `inline` is for a page that lays the column out in its own grid: it scrolls
+    with the page, and below lg it is part of the page's flow (display:
+    contents) instead of hidden, so the cards the caller puts above the
+    accounts can be ordered with the rest of the page. %>
+<% open = Current.user.show_sidebar? %>
+<%= tag.aside class: class_names(
+      "relative shrink-0 transition-[width,visibility] duration-300",
+      inline ? "contents lg:block" : "hidden lg:block py-4",
+      open ? "w-full" : "w-0 overflow-hidden lg:invisible"
+    ),
+    style: "max-width: var(--left-sidebar-width, 364px)",
+    aria: { label: t("layouts.application.accounts") },
+    data: { app_layout_target: "leftSidebar", sidebar_resize_target: "leftSidebar" } do %>
+  <%= render "layouts/shared/sidebar_resize_handle", side: "left" %>
+  <% page_content = capture { yield } %>
+  <% if inline %>
+    <div class="contents lg:flex lg:flex-col lg:gap-4 lg:ml-4">
+      <%= page_content %>
+      <section id="sidebar-scroll" class="order-5 min-w-0 bg-container rounded-2xl p-4">
+        <%= render "accounts/account_sidebar_tabs", family: Current.family, active_tab: @account_group_tab %>
+      </section>
+      <%= render "layouts/shared/trial_card" %>
+    </div>
+  <% else %>
+    <%# The scrollbar's space is kept even while the list fits, so opening or
+        closing account groups doesn't narrow and widen the column. %>
+    <div id="sidebar-scroll" data-controller="preserve-scroll" class="p-4 mr-4 h-full flex flex-col overflow-y-auto [scrollbar-gutter:stable] bg-container rounded-2xl">
+      <% if page_content.present? %>
+        <%= page_content %>
+      <% else %>
+        <div class="grow">
+          <%= render "accounts/account_sidebar_tabs", family: Current.family, active_tab: @account_group_tab %>
+        </div>
+        <%= render "layouts/shared/trial_card" %>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

@@ -17,6 +17,7 @@ class ChartTouchTest < ApplicationSystemTestCase
     restart_browser
     # Real touch input comes through Chrome DevTools, which other drivers lack.
     skip "needs Chrome DevTools touch input" unless page.driver.browser.respond_to?(:execute_cdp)
+    users(:family_admin).update_dashboard_section_hidden("net_worth_chart", false)
     sign_in users(:family_admin)
     assert_selector "#{CHART} .drag-select-brush .overlay", visible: :all
     # Touch input lands on whatever is at the point, so the chart must be on screen.

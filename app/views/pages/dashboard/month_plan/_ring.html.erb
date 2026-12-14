@@ -1,0 +1,68 @@
+<%# locals: (plan:, balance_sheet:) %>
+<%
+  budget = plan.budget
+  views = [
+    {
+      id: "expenses",
+      label: t(".expenses"),
+      center: plan.future? ? t(".center.planned") : t(".center.expenses"),
+      total: plan.future? ? plan.planned_money : plan.spent_money,
+      slices: plan.future? ? CompositionSlice.from_plan_rows(plan.rows) : CompositionSlice.from_category_totals(budget.expense_category_totals),
+      empty: t(".empty.expenses")
+    },
+    {
+      id: "income",
+      label: t(".income"),
+      center: t(".center.income"),
+      total: budget.actual_income_money,
+      slices: CompositionSlice.from_category_totals(budget.income_category_totals),
+      empty: t(".empty.income")
+    },
+    {
+      id: "assets",
+      label: t(".assets"),
+      center: t(".center.assets"),
+      total: balance_sheet.net_worth_money,
+      slices: CompositionSlice.from_account_groups(balance_sheet.assets.account_groups),
+      empty: t(".empty.assets")
+    }
+  ]
+  spotlight = plan.spotlight
+%>
+
+<section class="order-3 min-w-0 p-4 bg-container rounded-2xl" aria-label="<%= t(".label") %>">
+  <%= render DS::Tabs.new(active_tab: "expenses", testid: "composition-ring") do |tabs| %>
+    <% tabs.with_nav do |nav| %>
+      <% views.each do |view| %>
+        <% nav.with_btn(id: view[:id], label: view[:label]) %>
+      <% end %>
+    <% end %>
+
+    <% views.each do |view| %>
+      <% tabs.with_panel(tab_id: view[:id]) do %>
+        <% if view[:slices].any? %>
+          <%= render "pages/dashboard/month_plan/ring_view", view: view, budget: budget %>
+        <% else %>
+          <p class="px-2 py-12 text-center text-sm text-secondary"><%= view[:empty] %></p>
+        <% end %>
+
+        <% if view[:id] == "expenses" && spotlight %>
+          <p class="mt-3 px-4 py-3 rounded-xl bg-container-inset text-sm text-secondary">
+            <% name = tag.strong(spotlight.category.display_name, class: "text-primary") %>
+            <% if spotlight.over? %>
+              <%= t(".spotlight.over_html", name: name, amount: tag.strong(format_money(spotlight.remaining_money.abs), class: "text-primary tabular-nums privacy-sensitive")) %>
+            <% else %>
+              <%= t(".spotlight.ahead_html", name: name, percent: number_to_percentage(spotlight.percent.round, precision: 0)) %>
+            <% end %>
+          </p>
+        <% elsif view[:id] == "assets" && balance_sheet.liabilities.total.positive? && view[:slices].any? %>
+          <p class="mt-3 px-4 py-3 rounded-xl bg-container-inset text-sm text-secondary">
+            <%= t(".debts_html",
+                  assets: tag.strong(format_money(balance_sheet.assets.total_money), class: "text-primary tabular-nums privacy-sensitive"),
+                  debts: tag.strong(format_money(balance_sheet.liabilities.total_money), class: "text-primary tabular-nums privacy-sensitive")) %>
+          </p>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

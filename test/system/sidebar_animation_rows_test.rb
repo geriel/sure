@@ -561,16 +561,16 @@ class SidebarAnimationRowsTest < ApplicationSystemTestCase
         const marked = () => document.documentElement.hasAttribute("data-layout-animating");
         const width = () => getComputedStyle(document.querySelector("[data-controller~='sidebar-resize']")).getPropertyValue("--left-sidebar-width");
         const left = sidebar.getBoundingClientRect().left;
-        handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, clientX: left + 300, pointerId: 1 }));
+        handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, clientX: left + 2, pointerId: 1 }));
         const before = width();
-        window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: left + 260, pointerId: 2 }));
+        window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: left + 42, pointerId: 2 }));
         const afterOtherMove = width();
         window.dispatchEvent(new PointerEvent("pointercancel", { bubbles: true, pointerId: 2 }));
-        window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: left + 260, pointerId: 2 }));
+        window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: left + 42, pointerId: 2 }));
         const afterOtherEnd = marked();
-        window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: left + 280, pointerId: 1 }));
+        window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: left + 22, pointerId: 1 }));
         const afterOwnMove = width();
-        window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: left + 280, pointerId: 1 }));
+        window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: left + 22, pointerId: 1 }));
         return { before, afterOtherMove, afterOtherEnd, afterOwnMove, afterOwnEnd: marked() };
       })()
     JS
@@ -600,9 +600,9 @@ class SidebarAnimationRowsTest < ApplicationSystemTestCase
       sidebar.addEventListener("transitionrun", (event) => { if (event.target === sidebar) runs.push(event.propertyName); });
       const left = sidebar.getBoundingClientRect().left;
       // In one task: no layout between the last move and the release.
-      handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, clientX: left + 300, pointerId: 1 }));
-      window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: left + 240, pointerId: 1 }));
-      window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: left + 240, pointerId: 1 }));
+      handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, clientX: left + 2, pointerId: 1 }));
+      window.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, clientX: left + 62, pointerId: 1 }));
+      window.dispatchEvent(new PointerEvent("pointerup", { bubbles: true, clientX: left + 62, pointerId: 1 }));
       setTimeout(() => done(runs), 500);
     JS
 
@@ -615,7 +615,7 @@ class SidebarAnimationRowsTest < ApplicationSystemTestCase
   # and can stay open as a drag starts: the divider keeps the focus. Its row
   # is not contained either, or the containment would clip the tooltip.
   test "a row with an open tooltip is not contained while a sidebar is dragged" do
-    users(:family_admin).update!(show_ai_sidebar: false)
+    users(:family_admin).update_layout_preferences("assistant_panel_open" => false)
     page.driver.browser.manage.window.resize_to(1400, 1000)
     outflow = create_transaction(name: "Payment to credit card", amount: 100)
     inflow = create_transaction(name: "Payment received", amount: -100, account: accounts(:credit_card))
@@ -656,7 +656,7 @@ class SidebarAnimationRowsTest < ApplicationSystemTestCase
   # save it: a left sidebar widened while the right one was closed shrank on
   # a click once the right one was open.
   test "a click on a divider leaves the sidebar's width as it was" do
-    users(:family_admin).update!(show_ai_sidebar: false)
+    users(:family_admin).update_layout_preferences("assistant_panel_open" => false)
     page.driver.browser.manage.window.resize_to(1100, 900)
     visit account_path(accounts(:depository))
     page.execute_script(%(localStorage.setItem("sure.sidebarWidth.left", "480"); localStorage.setItem("sure.sidebarWidth.right", "240")))
@@ -676,7 +676,7 @@ class SidebarAnimationRowsTest < ApplicationSystemTestCase
       (() => {
         const handle = document.querySelector("[data-action~='pointerdown->sidebar-resize#startLeft']");
         const sidebar = document.querySelector("[data-app-layout-target='leftSidebar']");
-        const x = sidebar.getBoundingClientRect().right;
+        const x = sidebar.getBoundingClientRect().left;
         const rendered = () => Math.round(sidebar.getBoundingClientRect().width);
         const before = rendered();
         handle.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, cancelable: true, clientX: x, pointerId: 1 }));

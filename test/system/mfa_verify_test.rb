@@ -56,7 +56,7 @@ class MfaVerifyTest < ApplicationSystemTestCase
     field.set(@backup_code)
     field.send_keys(:enter)
 
-    assert_selector "h1", text: @user.first_name
+    assert_selector "#main", text: @user.first_name
   end
 
   private

@@ -1,0 +1,14 @@
+<%# locals: (budget:, source_budget:, editable:) %>
+<section class="order-5 bg-container rounded-2xl p-6 lg:p-10" aria-label="<%= t(".label") %>">
+  <% if editable && source_budget %>
+    <%= render "budgets/copy_previous_prompt", budget: budget, source_budget: source_budget %>
+  <% else %>
+    <%= render DS::EmptyState.new(icon: "target", title: t(".title"), description: editable ? t(".description") : t(".description_read_only")) do |empty_state| %>
+      <% if editable %>
+        <% empty_state.with_action do %>
+          <%= render DS::Link.new(text: t(".set_up"), variant: "primary", icon: "plus", href: edit_budget_path(budget, **budget_owner_query)) %>
+        <% end %>
+      <% end %>
+    <% end %>
+  <% end %>
+</section>

@@ -233,6 +233,7 @@ class SidebarNarrowTest < ApplicationSystemTestCase
         (() => {
           const span = Array.from(document.querySelectorAll("#sidebar-scroll [data-group-key] summary span.font-medium"))
             .find((s) => s.offsetParent && s.textContent.trim() === arguments[0]);
+          span.scrollIntoView({ block: "center", behavior: "instant" });
           const r = span.getBoundingClientRect();
           return [r.left + 10, r.top + r.height / 2];
         })()

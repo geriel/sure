@@ -1,0 +1,77 @@
+<%# locals: (items:, intro_mode: false) %>
+<% direct_items = intro_mode ? items : items.first(2) %>
+<% more_items = intro_mode ? [] : items.drop(2).reject { |item| item[:desktop_only] } %>
+
+<%= tag.nav class: class_names(
+      "mobile-dock lg:hidden fixed left-3 right-3 bottom-[calc(0.5rem+env(safe-area-inset-bottom))] z-10 grid items-center h-16 px-2 bg-container rounded-full shadow-border-lg",
+      intro_mode ? "grid-cols-2" : "grid-cols-[minmax(0,1fr)_minmax(0,1fr)_4rem_minmax(0,1fr)_minmax(0,1fr)]"
+    ),
+    aria: { label: t("layouts.application.main_nav") },
+    data: { viewport_target: "bottomNav", mobile_dock_target: "dock" } do %>
+  <% direct_items.each do |item| %>
+    <%= render "layouts/shared/dock_item", **item.slice(:name, :path, :icon, :icon_custom, :active) %>
+  <% end %>
+
+  <% unless intro_mode %>
+    <%= link_to new_transaction_path,
+          class: "justify-self-center -mt-6 inline-flex items-center justify-center w-14 h-14 rounded-full button-bg-primary text-on-brand ring-6 ring-surface focus-ring press-scale",
+          aria: { label: t("layouts.application.new_transaction") },
+          data: { turbo_frame: "modal" } do %>
+      <%= icon("plus", size: "lg", color: "current") %>
+    <% end %>
+
+    <%= render "layouts/shared/dock_item",
+          name: t("layouts.application.accounts"),
+          icon: "wallet",
+          data: { action: "app-layout#openMobileSidebar" } %>
+    <%= render "layouts/shared/dock_item",
+          name: t("layouts.application.more"),
+          icon: "ellipsis",
+          active: more_items.any? { |item| item[:active] },
+          data: { action: "mobile-dock#openSheet" },
+          aria: { haspopup: "dialog" } %>
+  <% end %>
+<% end %>
+
+<% unless intro_mode %>
+  <%= render DS::Dialog.new(
+        id: "mobile-more",
+        variant: "sheet",
+        auto_open: false,
+        disable_frame: true,
+        class: "lg:hidden",
+        data: { mobile_dock_target: "sheet" }
+      ) do |dialog| %>
+    <% dialog.with_header(title: t("layouts.application.more")) %>
+    <% dialog.with_body do %>
+      <div class="grid grid-cols-3 gap-2">
+        <% sheet_items = more_items + [ { name: t("layouts.application.settings"), path: accounts_path(return_to: request.fullpath), icon: "settings", icon_custom: false } ] %>
+        <% sheet_items.each do |item| %>
+          <%= link_to item[:path],
+                class: "flex flex-col items-center gap-2 px-1 py-4 rounded-xl bg-container-inset text-sm font-semibold text-primary text-center focus-ring press-scale",
+                data: { action: "mobile-dock#closeSheet" } do %>
+            <span class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-brand-soft text-brand">
+              <%= icon(item[:icon], color: "current", custom: item[:icon_custom]) %>
+            </span>
+            <%= item[:name] %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <div class="mt-3 space-y-2">
+        <%= render "layouts/shared/sheet_switch",
+              id: "dock-autohide",
+              label: t("layouts.application.dock_autohide"),
+              hint: t("layouts.application.dock_autohide_hint"),
+              checked: true,
+              data: { mobile_dock_target: "autohide", action: "mobile-dock#saveAutohide" } %>
+        <%= render "layouts/shared/sheet_switch",
+              id: "net-worth-card-visible",
+              label: t("layouts.application.show_net_worth"),
+              hint: t("layouts.application.show_net_worth_hint"),
+              checked: !Current.user.net_worth_card_hidden?,
+              data: { app_layout_target: "netWorthSwitch", action: "app-layout#switchNetWorthCard" } %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

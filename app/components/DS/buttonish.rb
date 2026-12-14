@@ -4,8 +4,8 @@
 class DS::Buttonish < DesignSystemComponent
   VARIANTS = {
     primary: {
-      container_classes: "text-inverse bg-inverse hover:bg-inverse-hover disabled:bg-gray-500 theme-dark:disabled:bg-gray-400",
-      icon_classes: "text-inverse"
+      container_classes: "text-on-brand button-bg-primary hover:button-bg-primary-hover disabled:bg-gray-500 theme-dark:disabled:bg-gray-400",
+      icon_classes: "text-on-brand"
     },
     secondary: {
       container_classes: "text-primary bg-gray-200 theme-dark:bg-gray-700 hover:bg-gray-300 theme-dark:hover:bg-gray-600 disabled:bg-gray-200 theme-dark:disabled:bg-gray-600",
@@ -46,8 +46,8 @@ class DS::Buttonish < DesignSystemComponent
       icon_classes: "text-secondary"
     },
     icon_inverse: {
-      container_classes: "bg-inverse hover:bg-inverse-hover",
-      icon_classes: "text-inverse"
+      container_classes: "button-bg-primary hover:button-bg-primary-hover",
+      icon_classes: "text-on-brand"
     }
   }.freeze
 
@@ -62,21 +62,21 @@ class DS::Buttonish < DesignSystemComponent
   # target; fine-pointer users get the aligned row.
   SIZES = {
     sm: {
-      container_classes: "px-2 py-1",
+      container_classes: "px-3 py-1",
       icon_container_classes: "items-center justify-center w-7 h-7 pointer-coarse:w-11 pointer-coarse:h-11",
-      radius_classes: "rounded-md",
+      radius_classes: "rounded-full",
       text_classes: "text-sm"
     },
     md: {
-      container_classes: "px-3 py-2",
+      container_classes: "px-4 py-2",
       icon_container_classes: "items-center justify-center w-9 h-9 pointer-coarse:w-11 pointer-coarse:h-11",
-      radius_classes: "rounded-lg",
+      radius_classes: "rounded-full",
       text_classes: "text-sm"
     },
     lg: {
-      container_classes: "px-4 py-3",
+      container_classes: "px-5 py-3",
       icon_container_classes: "items-center justify-center w-12 h-12",
-      radius_classes: "rounded-xl",
+      radius_classes: "rounded-full",
       text_classes: "text-base"
     }
   }.freeze
@@ -109,7 +109,7 @@ class DS::Buttonish < DesignSystemComponent
       # `aria-disabled` to stay clickable/focusable (e.g. submit buttons whose
       # click handler surfaces validation errors — a truly disabled default
       # submit would also swallow Enter-key implicit submission).
-      "font-medium whitespace-nowrap focus-ring disabled:cursor-not-allowed aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+      "font-semibold whitespace-nowrap focus-ring press-scale disabled:cursor-not-allowed aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
       merged_base_classes,
       full_width ? "w-full justify-center" : nil,
       container_size_classes,
@@ -163,7 +163,7 @@ class DS::Buttonish < DesignSystemComponent
     # `inline-flex` back (it wins over `hidden` in the generated CSS).
     def merged_base_classes
       base_display_classes = "inline-flex"
-      base_layout_classes = "items-center gap-1"
+      base_layout_classes = "items-center gap-1.5"
       base_radius_classes = size_data.dig(:radius_classes)
 
       extra_classes_list = (extra_classes || "").split

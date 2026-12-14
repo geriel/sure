@@ -1,0 +1,31 @@
+<%# locals: (occurrences:) %>
+<section class="min-w-0 p-4 bg-container rounded-2xl" aria-labelledby="upcoming-bills-title">
+  <div class="flex items-center justify-between gap-3 px-2 mb-2">
+    <h2 id="upcoming-bills-title" class="text-base font-bold text-primary"><%= t(".title") %></h2>
+    <%= render DS::Link.new(text: t(".all"), variant: "ghost", size: "sm", href: bills_path) %>
+  </div>
+
+  <% if occurrences.any? %>
+    <ul>
+      <% occurrences.each do |occurrence| %>
+        <% series = occurrence.recurring_transaction %>
+        <li>
+          <%= link_to bill_path(series, display: "drawer", occurrence: occurrence.id),
+                class: "flex items-center gap-3 px-2 py-2.5 rounded-xl hover:bg-container-hover focus-ring",
+                data: { turbo_frame: "drawer", turbo_prefetch: false } do %>
+            <%= render "bills/series_avatar", series: series %>
+            <span class="grow min-w-0">
+              <span class="block text-sm font-semibold text-primary truncate"><%= series.display_name %></span>
+              <span class="block text-xs truncate <%= occurrence.overdue? ? "text-destructive font-medium" : "text-secondary" %>">
+                <%= occurrence.overdue? ? t(".overdue", date: bills_row_date(occurrence)) : bills_row_date(occurrence) %>
+              </span>
+            </span>
+            <span class="text-sm font-bold text-primary tabular-nums whitespace-nowrap privacy-sensitive"><%= "~" if occurrence_amount_estimated?(occurrence) %><%= format_money(occurrence.remaining_amount_money) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="px-2 py-6 text-sm text-secondary"><%= t(".empty") %></p>
+  <% end %>
+</section>

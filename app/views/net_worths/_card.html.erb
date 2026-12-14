@@ -1,0 +1,32 @@
+<%# locals: (balance_sheet:) %>
+<%# The user can fold the card into a strip, which leaves the figure out. Both
+    states are rendered, so folding needs no request; the choice is saved on
+    the user (User#net_worth_card_hidden?). %>
+<% folded = Current.user.net_worth_card_hidden? %>
+
+<%= tag.section class: "net-worth-card group/worth order-2 relative isolate overflow-hidden min-w-0 rounded-3xl bg-brand-panel text-on-brand-panel pl-5 pr-3 py-3",
+      aria: { labelledby: "net-worth-title" },
+      data: { app_layout_target: "netWorthCard", collapsed: ("" if folded) } do %>
+  <%= image_tag "guilloche.svg", alt: "", class: "absolute -right-67 -top-48 -z-10 w-140 max-w-none pointer-events-none" %>
+
+  <h2 id="net-worth-title" class="text-sm">
+    <button type="button"
+            class="flex items-center justify-between gap-3 w-full min-h-10 pointer-coarse:min-h-11 rounded-full text-left text-on-brand-panel-subdued focus-ring"
+            aria-expanded="<%= !folded %>"
+            aria-controls="net-worth-body"
+            data-action="app-layout#toggleNetWorthCard">
+      <%= t("net_worths.card.title") %>
+      <span class="inline-flex items-center gap-1 h-8 pl-3.5 pr-3 rounded-full bg-on-brand-panel/10 hover:bg-on-brand-panel/20 text-sm font-semibold text-on-brand-panel transition-colors">
+        <span class="group-data-collapsed/worth:hidden"><%= t("net_worths.card.hide") %></span>
+        <span class="hidden group-data-collapsed/worth:inline"><%= t("net_worths.card.show") %></span>
+        <%= icon("chevron-down", size: "sm", color: "current", class: "rotate-180 group-data-collapsed/worth:rotate-0 motion-safe:transition-transform") %>
+      </span>
+    </button>
+  </h2>
+
+  <div id="net-worth-body" class="net-worth-card__body">
+    <div class="min-h-0 overflow-hidden pr-2">
+      <%= render "net_worths/figures", balance_sheet: balance_sheet, range: NetWorthsHelper::DEFAULT_NET_WORTH_RANGE %>
+    </div>
+  </div>
+<% end %>

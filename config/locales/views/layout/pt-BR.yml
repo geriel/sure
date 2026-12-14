@@ -2,6 +2,22 @@
 pt-BR:
   layouts:
     application:
+      accounts: Contas
+      close_accounts: Fechar contas
+      close_assistant: Fechar o assistente
+      dock_autohide: Esconder a barra ao rolar
+      dock_autohide_hint: Ela volta quando você rola para cima
+      help: Ajuda da comunidade
+      hide_menu: Esconder menu
+      main_nav: Menu principal
+      more: Mais
+      new_transaction: Nova transação
+      settings: Ajustes
+      show_menu: Mostrar menu
+      show_net_worth: Mostrar patrimônio líquido
+      show_net_worth_hint: O cartão no topo da tela inicial
+      toggle_accounts: Mostrar ou esconder contas
+      toggle_assistant: Abrir ou fechar o assistente
       insights: Insights
       privacy_mode: Alternar modo de privacidade
       resize_left_sidebar: Redimensionar a barra lateral de contas

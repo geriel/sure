@@ -133,6 +133,19 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
     assert_not @member.reload.show_balance_updates?
   end
 
+  test "layout choices are saved for the person who made them" do
+    sign_in @member = users(:family_member)
+
+    User::LAYOUT_PREFERENCES.each do |key|
+      patch user_url(@member), params: { user: { key => "true" } }, headers: { "Accept" => "application/json" }
+      assert @member.reload.public_send("#{key}?"), "#{key} was not saved"
+      assert_not @user.reload.public_send("#{key}?"), "#{key} changed for someone else"
+
+      patch user_url(@member), params: { user: { key => "false" } }, headers: { "Accept" => "application/json" }
+      assert_not @member.reload.public_send("#{key}?"), "#{key} was not undone"
+    end
+  end
+
   test "turning on synced balance updates keeps the other preferences" do
     @user.update!(preferences: (@user.preferences || {}).merge("section_order" => [ "net_worth" ]))
 

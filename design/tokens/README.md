@@ -60,7 +60,7 @@ The file uses the [W3C DTCG token format](https://design-tokens.github.io/commun
 | `font` | font-family stacks |
 | `color` | base colors, semantic aliases (success, warning, destructive, shadow), full-scale ladders, alpha ladders |
 | `budget` | budget-chart fills (need their own dark variants because Stimulus controllers reference them) |
-| `border.radius` | corner radii |
+| `radius` | corner radii |
 | `shadow` | drop shadows, both light and dark variants |
 | `animate` | named animations |
 | `utility` | Tailwind `@utility` blocks: semantic surfaces, foregrounds, borders, button backgrounds, etc. |

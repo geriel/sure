@@ -26,7 +26,7 @@ class DS::Toggle < DesignSystemComponent
        "after:content-[''] after:block after:bg-white after:absolute after:rounded-full",
        "after:top-0.5 after:left-0.5 after:w-4 after:h-4 after:shadow-sm",
        "motion-safe:after:transition-transform motion-safe:after:duration-300 motion-safe:after:ease-in-out",
-       "peer-checked:bg-success peer-checked:after:translate-x-4",
+       "peer-checked:bg-brand peer-checked:after:translate-x-4",
        # Canonical focus ring (#2136), driven from the sr-only input via
        # `peer-focus-visible:`. outline-offset places it just outside the track
        # so it lands on surrounding chrome in either theme.

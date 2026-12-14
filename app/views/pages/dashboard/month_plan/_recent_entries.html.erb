@@ -1,0 +1,40 @@
+<%# locals: (entries:) %>
+<section class="min-w-0 p-4 bg-container rounded-2xl" aria-labelledby="recent-entries-title">
+  <div class="flex items-center justify-between gap-3 px-2 mb-2">
+    <h2 id="recent-entries-title" class="text-base font-bold text-primary"><%= t(".title") %></h2>
+    <%= render DS::Link.new(text: t(".all"), variant: "ghost", size: "sm", href: transactions_path) %>
+  </div>
+
+  <% if entries.any? %>
+    <% entries.group_by(&:date).each do |date, day_entries| %>
+      <h3 class="px-2 pt-2 pb-1 text-xs font-medium text-subdued first-letter:uppercase"><%= month_plan_day_label(date) %></h3>
+      <ul>
+        <% day_entries.each do |entry| %>
+          <% transaction = entry.entryable %>
+          <% transfer = transaction.transfer %>
+          <% category = transaction.category %>
+          <li>
+            <%= link_to transfer ? transfer_path(transfer) : entry_path(entry),
+                  class: "flex items-center gap-3 px-2 py-2.5 rounded-xl hover:bg-container-hover focus-ring",
+                  data: { turbo_frame: "drawer", turbo_prefetch: false } do %>
+              <% if transaction.transfer? %>
+                <%= render DS::FilledIcon.new(icon: "arrow-right-left", hex_color: Category::TRANSFER_COLOR, size: "lg", rounded: true) %>
+              <% elsif category&.lucide_icon.present? %>
+                <%= render DS::FilledIcon.new(icon: category.lucide_icon, hex_color: category.color, size: "lg", rounded: true) %>
+              <% else %>
+                <%= render DS::FilledIcon.new(variant: :text, text: entry.name, size: "lg", rounded: true) %>
+              <% end %>
+              <span class="grow min-w-0">
+                <span class="block text-sm font-semibold text-primary truncate"><%= entry.name %></span>
+                <span class="block text-xs text-secondary truncate"><%= [ category&.display_name, entry.account.name ].compact.join(", ") %></span>
+              </span>
+              <span class="text-sm font-bold tabular-nums whitespace-nowrap privacy-sensitive <%= entry.amount.negative? && !transaction.transfer? ? "text-success" : "text-primary" %>"><%= format_money(-entry.amount_money) %></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    <% end %>
+  <% else %>
+    <p class="px-2 py-6 text-sm text-secondary"><%= t(".empty") %></p>
+  <% end %>
+</section>

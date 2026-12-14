@@ -297,7 +297,7 @@
     <div class="flex gap-3">
       <%= link_to t("admin.sso_providers.form.cancel"), admin_sso_providers_path, class: "px-4 py-2 text-sm font-medium text-secondary hover:text-primary" %>
       <%= form.submit sso_provider.persisted? ? t("admin.sso_providers.form.update_provider") : t("admin.sso_providers.form.create_provider"),
-          class: "px-4 py-2 button-bg-primary text-inverse rounded-lg text-sm font-medium hover:button-bg-primary-hover" %>
+          class: "px-4 py-2 button-bg-primary text-on-brand rounded-full text-sm font-medium hover:button-bg-primary-hover" %>
     </div>
   </div>
 <% end %>

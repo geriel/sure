@@ -3,6 +3,7 @@ require "application_system_test_case"
 class DashboardChartDragSelectTest < ApplicationSystemTestCase
   setup do
     @user = users(:family_admin)
+    @user.update_dashboard_section_hidden("net_worth_chart", false)
   end
 
   test "dragging across the net worth chart navigates to the dragged date range instead of reordering the card" do

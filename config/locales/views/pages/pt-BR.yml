@@ -38,6 +38,97 @@ pt-BR:
       heading: Termos de Serviço
       placeholder: O conteúdo dos termos de serviço será exibido aqui.
     dashboard:
+      greeting: Olá, %{name}
+      analysis: Análises
+      month_plan:
+        title: Plano do mês
+        today: Hoje
+        yesterday: Ontem
+        header:
+          month: Mês do plano
+          previous_month: Mês anterior
+          next_month: Próximo mês
+          this_month: Mês atual
+        summary:
+          label: Resumo do plano
+          income: Receitas do mês
+          expected_income: Receitas previstas
+          planned_spending: Gastos planejados
+          planned_balance: Balanço planejado
+          planned_savings: Economia planejada
+          no_income: Sem receita
+        plan:
+          label: Orçamento por categoria
+          spent: Gasto até agora
+          spent_past: Gasto no mês
+          planned: Planejado para o mês
+          of_planned_html: de %{amount} planejados
+          above_plan: acima do plano
+          below_plan: ficaram abaixo do plano
+          per_day: "%{amount} por dia"
+          per_day_hint: é o que cabe até %{date}
+          per_day_hint_future: em média, se seguir o plano
+          today: Hoje, dia %{day}
+          no_goals: Nenhuma categoria tem meta neste mês. Abra o orçamento para distribuir o valor planejado.
+          overallocated_html: As metas das categorias somam %{amount} a mais do que o plano do mês.
+          edit_plan: Editar plano
+          open_budget: Ver orçamento completo
+          columns:
+            category: Categoria
+            spent: Gasto
+            goal: Meta
+            remaining: Resta
+        row:
+          spent: Gasto
+          goal: Meta
+          remaining: Resta
+          of: de
+          carried: "+ %{amount} do mês anterior"
+          goal_for: Meta de %{name}
+          edit_goal: Editar a meta de %{name}
+          save_goal: Salvar a meta de %{name}
+          status:
+            over: Passou da meta
+            ahead: Acima do ritmo
+            on_track: No ritmo
+            fixed: Gasto fixo
+            within: Dentro da meta
+            no_goal: Sem meta
+            not_started: Ainda não começou
+        empty:
+          label: Orçamento do mês
+          title: Este mês ainda não tem um plano
+          description: Defina quanto pretende gastar e acompanhe cada categoria dia a dia.
+          description_read_only: Quem compartilhou este orçamento ainda não definiu o plano deste mês.
+          set_up: Criar o plano
+        ring:
+          label: Composição
+          expenses: Despesas
+          income: Receitas
+          assets: Patrimônio
+          share: "%{percent} do total"
+          center:
+            expenses: Saiu no mês
+            planned: Planejado
+            income: Entrou no mês
+            assets: Patrimônio líquido
+          empty:
+            expenses: Nenhuma despesa neste mês.
+            income: Nenhuma receita neste mês.
+            assets: Nenhum ativo cadastrado.
+          spotlight:
+            over_html: "%{name} passou %{amount} da meta."
+            ahead_html: "%{name} já usou %{percent} da meta do mês."
+          debts_html: Você tem %{assets}. As dívidas, %{debts}, já estão descontadas no centro.
+        upcoming_bills:
+          title: Próximos vencimentos
+          all: Ver todos
+          overdue: "Atrasada, %{date}"
+          empty: Nenhuma conta vence nas próximas semanas.
+        recent_entries:
+          title: Movimentações
+          all: Ver todas
+          empty: Nenhuma movimentação ainda.
       cashflow_preview:
         opt_in_title: Mostrar o novo gráfico
         opt_in_description: Compare um diagrama de Sankey experimental com o gráfico acima. Você pode desativar isso a qualquer momento.

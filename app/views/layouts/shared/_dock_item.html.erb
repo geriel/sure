@@ -1,0 +1,16 @@
+<%# locals: (name:, icon:, icon_custom: false, path: nil, active: false, data: {}, aria: {}) %>
+<%
+  classes = class_names(
+    "flex flex-col items-center justify-center gap-0.5 min-w-0 h-14 rounded-full text-[11px] font-semibold focus-ring",
+    active ? "text-brand" : "text-secondary"
+  )
+  body = safe_join([
+    icon(icon, color: "current", custom: icon_custom),
+    tag.span(name, class: "max-w-full truncate px-0.5")
+  ])
+%>
+<% if path %>
+  <%= link_to body, path, class: classes, data: data, aria: aria.merge(current: ("page" if active)) %>
+<% else %>
+  <%= tag.button body, type: "button", class: classes, data: data, aria: aria %>
+<% end %>

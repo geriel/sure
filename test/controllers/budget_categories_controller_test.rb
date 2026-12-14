@@ -51,6 +51,17 @@ class BudgetCategoriesControllerTest < ActionDispatch::IntegrationTest
     )
   end
 
+  test "a goal edited on the home goes back to the home with its month" do
+    home = root_url(plan_month: @budget.to_param)
+
+    patch budget_budget_category_path(@budget, @parent_budget_category),
+      params: { budget_category: { budgeted_spending: 640 }, return_to: "home" },
+      headers: { "Referer" => home, "Accept" => "text/vnd.turbo-stream.html, text/html" }
+
+    assert_redirected_to home
+    assert_equal 640, @parent_budget_category.reload.budgeted_spending
+  end
+
   test "index marks budget form values as privacy-sensitive" do
     parent_form_selector = "##{dom_id(@parent_budget_category, :form)}"
     uncategorized_form_selector = "##{dom_id(@budget, :uncategorized_budget_category_form)}"

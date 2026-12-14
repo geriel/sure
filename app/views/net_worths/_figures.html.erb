@@ -1,0 +1,47 @@
+<%# locals: (balance_sheet:, range:) %>
+<% period = net_worth_period(range) %>
+<% series = balance_sheet.net_worth_series(period: period) %>
+<% trend = series.trend %>
+
+<%= turbo_frame_tag "net_worth_figures", class: "block pb-2" do %>
+  <p class="text-3xl font-extrabold tracking-tighter tabular-nums privacy-sensitive <%= "animate-pulse" if balance_sheet.syncing? %>"><%= format_money(balance_sheet.net_worth_money) %></p>
+
+  <% if trend.present? %>
+    <p class="text-sm text-on-brand-panel-subdued">
+      <% if trend.direction.flat? %>
+        <%= t("net_worths.figures.no_change") %>
+      <% else %>
+        <strong class="font-semibold text-on-brand-panel tabular-nums privacy-sensitive"><%= t("net_worths.figures.#{trend.value.amount.positive? ? "more" : "less"}", amount: format_money(trend.value.abs)) %></strong><% unless trend.percent.infinite? %>,
+        <span class="tabular-nums"><%= number_to_percentage(trend.percent.abs, precision: 1, strip_insignificant_zeros: true) %></span><% end %>
+      <% end %>
+      <%= period.comparison_label %>
+    </p>
+  <% end %>
+
+  <% if series.any? %>
+    <%= tag.div id: "netWorthCardChart",
+          class: "w-full h-24 mt-5 privacy-sensitive text-on-brand-panel",
+          draggable: "false",
+          data: {
+            controller: "time-series-chart",
+            time_series_chart_data_value: series.to_json,
+            time_series_chart_use_labels_value: false,
+            time_series_chart_line_color_value: "var(--color-on-brand-panel)"
+          } %>
+  <% else %>
+    <p class="py-6 text-sm text-on-brand-panel-subdued"><%= t("net_worths.figures.no_data") %></p>
+  <% end %>
+
+  <nav class="flex mt-3" aria-label="<%= t("net_worths.figures.range") %>">
+    <% NetWorthsHelper::NET_WORTH_RANGES.each_key do |key| %>
+      <% selected = key == range %>
+      <%= link_to t("net_worths.figures.ranges.#{key}"),
+            dashboard_net_worth_path(range: key),
+            class: class_names(
+              "flex-1 inline-flex items-center justify-center h-8 pointer-coarse:h-11 rounded-full text-sm font-semibold transition-colors focus-ring",
+              selected ? "bg-on-brand-panel/15 text-on-brand-panel" : "text-on-brand-panel-subdued hover:text-on-brand-panel"
+            ),
+            aria: { current: ("true" if selected) } %>
+    <% end %>
+  </nav>
+<% end %>

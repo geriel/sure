@@ -39,7 +39,9 @@ class DS::Dialog < DesignSystemComponent
 
   attr_reader :variant, :auto_open, :reload_on_close, :width, :disable_frame, :content_class, :disable_click_outside, :opts, :responsive, :scrollable, :heading_level, :title_id
 
-  VARIANTS = %w[modal drawer].freeze
+  # `sheet` rises from the bottom edge of a phone. Pass `disable_frame: true`:
+  # it has no turbo-frame of its own to load into.
+  VARIANTS = %w[modal drawer sheet].freeze
   # `expanded` is the "give this cramped thing the whole screen" shape used by
   # expand-on-hover affordances (the dashboard cashflow chart, the debug log
   # table). It keeps a sliver of viewport margin — unlike `full` — and caps out
@@ -97,8 +99,19 @@ class DS::Dialog < DesignSystemComponent
     end
   end
 
+  def dialog_classes
+    class_names(
+      "w-full h-full bg-transparent text-primary backdrop:bg-overlay pt-[env(safe-area-inset-top)]",
+      ("pb-[env(safe-area-inset-bottom)]" unless sheet?),
+      drawer? || responsive? ? "lg:p-3" : "lg:p-1",
+      opts[:class]
+    )
+  end
+
   def dialog_outer_classes
-    variant_classes = if responsive?
+    variant_classes = if sheet?
+      "items-end justify-center"
+    elsif responsive?
       "items-center justify-center lg:items-end lg:justify-end"
     elsif drawer?
       "items-end justify-end"
@@ -113,7 +126,9 @@ class DS::Dialog < DesignSystemComponent
   end
 
   def dialog_inner_classes
-    variant_classes = if responsive?
+    variant_classes = if sheet?
+      "dialog-panel--sheet max-h-[86dvh] rounded-b-none pb-[env(safe-area-inset-bottom)]"
+    elsif responsive?
       "max-h-full lg:h-full lg:w-[550px]"
     elsif drawer?
       "lg:w-[550px] h-full"
@@ -125,14 +140,15 @@ class DS::Dialog < DesignSystemComponent
     end
 
     class_names(
-      "flex flex-col bg-container rounded-xl shadow-border-xs mx-3 lg:mx-0 w-full",
+      "dialog-panel flex flex-col bg-container rounded-3xl w-full",
+      ("mx-3 lg:mx-0" unless sheet?),
       variant_classes,
       content_class
     )
   end
 
   def merged_opts
-    merged_opts = opts.dup
+    merged_opts = opts.except(:class)
     data = merged_opts.delete(:data) || {}
 
     data[:controller] = [ "DS--dialog", "hotkey", data[:controller] ].compact.join(" ")
@@ -155,6 +171,10 @@ class DS::Dialog < DesignSystemComponent
 
   def drawer?
     variant == :drawer
+  end
+
+  def sheet?
+    variant == :sheet
   end
 
   def responsive?

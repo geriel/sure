@@ -13,10 +13,8 @@
   <%# Applies the sidebar widths the user dragged to before the first paint;
       sidebar_resize_controller only runs once the page's JavaScript has
       loaded, so the sidebars drew at their default width and then jumped.
-      It computes what the controller settles on when it connects: the bounds
-      of utils/sidebar_resize.js, each sidebar clamped against the other one's
-      width when that one is open (the left first, then the right, repeated
-      until neither moves). It sits after the viewport tag, so innerWidth is
+      It computes what the controller settles on when it connects, with the
+      bounds of utils/sidebar_resize.js. It sits after the viewport tag, so innerWidth is
       the device's, not a default layout width. Without storage (blocked,
       private mode) each side takes its default, as the controller does.
       A Turbo visit that leaves this script unchanged doesn't run it again,
@@ -25,27 +23,20 @@
   <script nonce="<%= content_security_policy_nonce %>">
     (function () {
       var apply = function () {
-        <%# The layout renders the right sidebar only while the assistant is enabled. %>
-        var open = { left: <%= Current.user&.show_sidebar? ? "true" : "false" %>, right: <%= Current.user&.show_ai_sidebar? && Current.family&.assistant_enabled? ? "true" : "false" %> };
-        var defaults = { left: 320, right: 400 }, absMax = { left: 480, right: 560 };
-        var room = window.innerWidth - 84 - 400;
-        var requested = {};
+        var navHidden = <%= Current.user&.nav_hidden? ? "true" : "false" %>;
+        var nav = navHidden ? 0 : window.innerWidth >= 1280 ? 228 : 100;
+        var defaults = { left: 364, right: 400 }, absMax = { left: 480, right: 560 };
+        var room = window.innerWidth - nav - 400;
+        var width = {};
         ["left", "right"].forEach(function (side) {
           var stored = NaN;
           try {
             stored = parseInt(localStorage.getItem("sure.sidebarWidth." + side), 10);
           } catch (e) {}
-          requested[side] = isFinite(stored) ? stored : defaults[side];
+          var requested = isFinite(stored) ? stored : defaults[side];
+          var max = Math.max(240, Math.min(absMax[side], room));
+          width[side] = Math.round(Math.min(Math.max(requested, 240), max));
         });
-        var clamp = function (side, otherWidth) {
-          var max = Math.max(240, Math.min(absMax[side], room - otherWidth));
-          return Math.round(Math.min(Math.max(requested[side], 240), max));
-        };
-        var width = { left: clamp("left", 0), right: clamp("right", 0) };
-        for (var i = 0; i < 3; i++) {
-          width.left = clamp("left", open.right ? width.right : 0);
-          width.right = clamp("right", open.left ? width.left : 0);
-        }
         ["left", "right"].forEach(function (side) {
           document.documentElement.style.setProperty("--" + side + "-sidebar-width", width[side] + "px");
         });
@@ -71,9 +62,9 @@
   <meta name="color-scheme" content="dark light">
 
   <%# Use theme colors that match both light and dark modes %>
-  <meta name="msapplication-TileColor" content="#0B0B0B">
-  <meta name="theme-color" content="#F9F9F9" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0B0B0B" media="(prefers-color-scheme: dark)">
+  <meta name="msapplication-TileColor" content="#4C3A8C">
+  <meta name="theme-color" content="#EAE8F3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#120F1C" media="(prefers-color-scheme: dark)">
 
   <link rel="manifest" href="<%= pwa_manifest_path %>">
   <%# Provide multiple iOS icons (standard 180x180 and larger) %>

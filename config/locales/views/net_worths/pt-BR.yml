@@ -1,0 +1,22 @@
+---
+pt-BR:
+  composition_slice:
+    rest:
+      one: Outra categoria
+      other: "Outras %{count}"
+  net_worths:
+    card:
+      title: Patrimônio líquido
+      hide: Esconder
+      show: Mostrar
+    figures:
+      no_change: Sem variação
+      more: "%{amount} a mais"
+      less: "%{amount} a menos"
+      no_data: Ainda não há dados para o gráfico.
+      range: Período do gráfico
+      ranges:
+        month: 1M
+        quarter: 3M
+        year: 1A
+        all: Tudo

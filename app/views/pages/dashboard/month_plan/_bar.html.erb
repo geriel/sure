@@ -1,0 +1,23 @@
+<%# locals: (percent:, status:, today_percent: nil, size: :row, label: nil) %>
+<%# How much of a goal is gone, with today's line across it: a bar past the line
+    is spending faster than the month. Below a fifth the bar is too short to
+    hold its own figure, which then stands beside it. %>
+<% filled = status == :no_goal ? 0 : percent.clamp(0, 100).round(1) %>
+<%= tag.div class: class_names(
+      "plan-bar",
+      "plan-bar--lead" => size == :lead,
+      "plan-bar--ahead" => status == :ahead,
+      "plan-bar--over" => status == :over,
+      "plan-bar--short" => filled < 20,
+      "plan-bar--past-today" => today_percent && filled < 20 && today_percent.between?(filled, filled + 24),
+      "plan-bar--today" => today_percent
+    ),
+    style: "--filled: #{filled}%; --today: #{today_percent || 0}%",
+    aria: { label: label }, role: ("img" if label) do %>
+  <span class="plan-bar__rail">
+    <span class="plan-bar__fill"></span>
+    <% unless status == :no_goal %>
+      <span class="plan-bar__percent"><%= number_to_percentage(percent.round, precision: 0) %></span>
+    <% end %>
+  </span>
+<% end %>

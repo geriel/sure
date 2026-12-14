@@ -1,25 +1,18 @@
 <%# locals: (name:, path:, icon:, icon_custom:, active:, mobile_only: false, desktop_only: false, preview: false) %>
 
-<%= link_to path, class: "space-y-1 group block relative pb-1 focus-ring rounded-lg", aria: { current: ("page" if active) } do %>
-  <div class="grow flex flex-col lg:flex-row gap-1 items-center">
-    <%= tag.div class: class_names("w-4 h-1 lg:w-1 lg:h-4 rounded-bl-sm rounded-br-sm lg:rounded-tr-sm lg:rounded-br-sm lg:rounded-bl-none", "bg-nav-indicator" => active) %>
-
-    <%= tag.div class: class_names(
-      "w-8 h-8 flex items-center justify-center mx-auto rounded-lg relative",
-      active ? "bg-container shadow-xs text-primary" : "group-hover:bg-surface-hover text-secondary"
-    ) do %>
-      <%= icon(icon, color: active ? "current" : "default", custom: icon_custom) %>
-      <% if preview %>
-        <span class="absolute -top-0.5 -right-0.5">
-          <%= render DS::Pill.new(tone: :violet, dot_only: true, title: t("shared.preview")) %>
-        </span>
-      <% end %>
+<%= link_to path,
+      class: class_names(
+        "flex flex-col xl:flex-row items-center gap-1 xl:gap-3 rounded-lg xl:rounded-full px-1 py-2 xl:px-4 xl:py-3 text-[11px] xl:text-sm text-center xl:text-left leading-tight focus-ring press-scale",
+        active ? "bg-brand-soft text-brand font-bold" : "text-secondary font-medium hover:bg-container-hover hover:text-primary"
+      ),
+      aria: { current: ("page" if active) } do %>
+  <span class="relative shrink-0">
+    <%= icon(icon, color: "current", custom: icon_custom) %>
+    <% if preview %>
+      <span class="absolute -top-1 -right-1">
+        <%= render DS::Pill.new(tone: :violet, dot_only: true, title: t("shared.preview")) %>
+      </span>
     <% end %>
-  </div>
-
-  <div class="grow flex justify-center lg:pl-2">
-    <%= tag.p class: class_names("font-medium text-[11px]", active ? "text-primary" : "text-secondary") do %>
-      <%= name %>
-    <% end %>
-  </div>
+  </span>
+  <span class="min-w-0 max-w-full"><%= name %></span>
 <% end %>

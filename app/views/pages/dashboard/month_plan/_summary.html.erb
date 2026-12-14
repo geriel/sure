@@ -1,0 +1,21 @@
+<%# locals: (plan:) %>
+<%
+  figures = [
+    { label: plan.income_expected? ? t(".expected_income") : t(".income"), value: format_money(plan.income_money), icon: "arrow-up", color: "var(--color-success)" },
+    { label: t(".planned_spending"), value: format_money(plan.planned_money), icon: "arrow-down", color: "var(--color-destructive)" },
+    { label: t(".planned_balance"), value: format_money(plan.planned_balance_money), icon: "scale", color: "var(--color-blue-500)" },
+    { label: t(".planned_savings"), value: plan.savings_rate ? number_to_percentage(plan.savings_rate, precision: 1, strip_insignificant_zeros: true) : t(".no_income"), icon: "percent", color: "var(--color-brand)" }
+  ]
+%>
+
+<div class="order-4 @container">
+  <dl class="grid grid-cols-2 @3xl:grid-cols-4 gap-3 lg:gap-4" aria-label="<%= t(".label") %>">
+    <% figures.each do |figure| %>
+      <div class="min-w-0 p-4 bg-container rounded-2xl">
+        <%= render DS::FilledIcon.new(icon: figure[:icon], hex_color: figure[:color], size: "lg", rounded: true, class_name: "mb-3") %>
+        <dt class="text-sm text-secondary truncate"><%= figure[:label] %></dt>
+        <dd class="text-lg @3xl:text-xl font-bold tracking-tight text-primary tabular-nums truncate privacy-sensitive"><%= figure[:value] %></dd>
+      </div>
+    <% end %>
+  </dl>
+</div>

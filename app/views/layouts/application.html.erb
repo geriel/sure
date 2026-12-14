@@ -21,12 +21,12 @@ end %>
 
 <% desktop_nav_items = mobile_nav_items.reject { |item| item[:mobile_only] } %>
 <% expanded_sidebar_class = "w-full" %>
-<% collapsed_sidebar_class = "w-0 overflow-hidden" %>
+<% collapsed_sidebar_class = "w-0 overflow-hidden lg:invisible" %>
 
 <%= render "layouts/shared/htmldoc", sidebar_aware: true do %>
   <div
     class="flex flex-col lg:flex-row h-full bg-surface"
-    data-controller="app-layout privacy-mode sidebar-resize"
+    data-controller="app-layout privacy-mode sidebar-resize mobile-dock"
     data-app-layout-expanded-sidebar-class="<%= expanded_sidebar_class %>"
     data-app-layout-collapsed-sidebar-class="<%= collapsed_sidebar_class %>"
     data-app-layout-user-id-value="<%= Current.user.id %>">
@@ -37,120 +37,43 @@ end %>
       class="hidden fixed inset-0 bg-surface z-20 h-full w-full pt-[calc(env(safe-area-inset-top)+0.75rem)] pr-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] pl-3 overflow-y-auto transition-all duration-300"
       data-app-layout-target="mobileSidebar">
       <% unless intro_mode %>
-        <div class="mb-2">
-          <%= icon("x", as_button: true, data: { action: "app-layout#closeMobileSidebar" }) %>
+        <div class="mb-3 flex items-center justify-between pl-2">
+          <h2 class="text-xl font-bold tracking-tight text-primary"><%= t("layouts.application.accounts") %></h2>
+          <%= icon("x", as_button: true, title: t("layouts.application.close_accounts"), aria_label: t("layouts.application.close_accounts"), data: { action: "app-layout#closeMobileSidebar" }) %>
         </div>
       <% end %>
 
-      <%= render(
-        "accounts/account_sidebar_tabs",
-        family: Current.family,
-        active_tab: @account_group_tab,
-        mobile: true
-      ) %>
+      <div class="bg-container rounded-2xl p-4">
+        <%= render(
+          "accounts/account_sidebar_tabs",
+          family: Current.family,
+          active_tab: @account_group_tab,
+          mobile: true
+        ) %>
+      </div>
     </div>
 
     <%# MOBILE - Top nav %>
-    <nav class="lg:hidden relative flex justify-between items-center p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
-      <% if intro_mode %>
-      <% else %>
-        <div class="flex items-center gap-1">
-          <%= icon("panel-left", as_button: true, data: { action: "app-layout#openMobileSidebar"}) %>
-          <%= render "layouts/shared/insights_button" %>
-        </div>
-      <% end %>
-
-      <%= link_to home_path, class: "absolute left-1/2 -translate-x-1/2" do %>
-        <%= image_tag "logomark-color.svg", class: "w-9 h-9 mx-auto" %>
+    <nav class="lg:hidden flex justify-between items-center p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
+      <%= link_to home_path, class: "rounded-lg focus-ring", aria: { label: product_name } do %>
+        <%= image_tag "logomark-color.svg", class: "w-9 h-9", alt: "" %>
       <% end %>
 
       <div class="flex items-center gap-1">
-        <button type="button"
-                class="inline-flex items-center justify-center w-9 h-9 pointer-coarse:w-11 pointer-coarse:h-11 rounded-lg text-secondary hover:text-primary hover:bg-container-inset-hover transition-colors focus-ring"
-                data-action="click->privacy-mode#toggle"
-                data-privacy-mode-target="toggle"
-                title="<%= t("layouts.application.privacy_mode") %>"
-                aria-label="<%= t("layouts.application.privacy_mode") %>"
-                aria-pressed="false">
-          <%= icon("eye-off", size: "sm", data: { privacy_mode_target: "iconOff" }) %>
-          <%= icon("eye", size: "sm", class: "hidden", data: { privacy_mode_target: "iconOn" }) %>
-        </button>
+        <% unless intro_mode %>
+          <%= render "layouts/shared/insights_button" %>
+        <% end %>
+        <%= render "layouts/shared/privacy_toggle" %>
         <%= render "users/user_menu", user: Current.user, placement: "bottom-end", offset: 12, intro_mode: intro_mode %>
       </div>
     </nav>
 
-    <%# DESKTOP - Left navbar %>
-    <div class="hidden lg:block border-r border-divider">
-      <nav class="h-full flex flex-col shrink-0 w-[84px] py-4">
-        <div class="pl-2 mb-3">
-          <%= link_to home_path, class: "block" do %>
-            <%= image_tag "logomark-color.svg", class: "w-9 h-9 mx-auto" %>
-          <% end %>
-        </div>
-
-        <ul class="space-y-0.5">
-          <% desktop_nav_items.reject { |item| item[:mobile_only] }.each do |nav_item| %>
-            <li>
-              <%= render "layouts/shared/nav_item", **nav_item %>
-            </li>
-          <% end %>
-        </ul>
-
-        <div class="pl-2 mt-auto mx-auto flex flex-col gap-2">
-          <%= render DS::Link.new(
-            variant: "icon",
-            icon: "message-circle-question",
-            href: "https://discord.gg/36ZGBsxYEK",
-            target: "_blank"
-          ) %>
-
-          <%= render "users/user_menu", user: Current.user, intro_mode: intro_mode %>
-        </div>
-      </nav>
-    </div>
-
-    <%# DESKTOP - Left sidebar %>
-    <%= tag.div class: class_names(
-        "hidden lg:block relative py-4 shrink-0 transition-[width] duration-300 border-divider",
-        Current.user.show_sidebar? ? [expanded_sidebar_class, "border-r"] : [collapsed_sidebar_class, "border-r-0"],
-       ),
-       style: "max-width: var(--left-sidebar-width, 320px)",
-       inert: !Current.user.show_sidebar?,
-       data: { app_layout_target: "leftSidebar", sidebar_resize_target: "leftSidebar" } do %>
-      <%= render "layouts/shared/sidebar_resize_handle", side: "left" %>
-      <%# The scrollbar's space is kept even while the list fits, so opening or
-          closing account groups doesn't narrow and widen the sidebar. %>
-      <div id="sidebar-scroll" data-controller="preserve-scroll" class="px-4 h-full flex flex-col overflow-y-auto [scrollbar-gutter:stable]">
-        <% if content_for?(:sidebar) %>
-          <%= yield :sidebar %>
-        <% else %>
-          <div class="grow">
-            <%= render "accounts/account_sidebar_tabs", family: Current.family, active_tab: @account_group_tab %>
-          </div>
-
-          <% if Current.family.trialing? && !self_hosted? %>
-            <div class="px-4 py-3 space-y-4 bg-container shadow-border-xs rounded-xl">
-              <div class="flex items-start justify-between">
-                <div>
-                  <p class="text-sm font-medium text-primary"><%= t("layouts.trial.open_demo") %></p>
-                  <p class="text-sm text-secondary"><%= t("layouts.trial.data_deleted_in_days", days: Current.family.days_left_in_trial) %></p>
-                </div>
-
-                <%= render DS::Link.new(
-                  text: t("layouts.trial.contribute"),
-                  href: upgrade_subscription_path,
-                ) %>
-              </div>
-
-              <div class="flex items-center gap-0.5 h-1.5">
-                <div class="h-full bg-warning rounded-full" style="width: <%= Current.family.percentage_of_trial_completed %>%"></div>
-                <div class="h-full bg-surface-inset rounded-full" style="width: <%= Current.family.percentage_of_trial_remaining %>%"></div>
-              </div>
-            </div>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
+    <%# DESKTOP - Main menu %>
+    <%= render "layouts/shared/main_nav",
+          items: desktop_nav_items,
+          home_path: home_path,
+          intro_mode: intro_mode,
+          hidden: Current.user.nav_hidden? && !intro_mode %>
 
     <%# SHARED - Main content %>
     <%# On phones the bottom padding keeps the page, full-height pages too,
@@ -158,11 +81,13 @@ end %>
         padding out of how far it scrolls, so an empty ::after spacer reaches
         down to the padding's end (its negative margin takes nothing from the
         layout) and keeps the end of the page reachable. %>
-    <%= tag.main id: "main", class: class_names("grow overflow-y-auto px-3 lg:px-10 w-full mx-auto pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0 after:block after:content-[''] after:h-[calc(5rem+env(safe-area-inset-bottom))] after:-mb-[calc(5rem+env(safe-area-inset-bottom))] lg:after:hidden"), data: { app_layout_target: "content", viewport_target: "content", notification_tray_target: "main" } do %>
+    <%= tag.main id: "main", class: class_names("grow overflow-y-auto px-3 lg:px-4 w-full mx-auto pb-[calc(5rem+env(safe-area-inset-bottom))] lg:pb-0 after:block after:content-[''] after:h-[calc(5rem+env(safe-area-inset-bottom))] after:-mb-[calc(5rem+env(safe-area-inset-bottom))] lg:after:hidden"), data: { app_layout_target: "content", viewport_target: "content", notification_tray_target: "main" } do %>
       <% unless intro_mode %>
-        <div class="hidden lg:flex gap-2 items-center justify-between mb-6 sticky top-0 z-10 -mx-3 lg:-mx-10 px-3 lg:px-10 py-4 bg-surface border-b border-tertiary">
-          <div class="flex items-center gap-2">
-            <%= icon("panel-left", as_button: true, data: { action: "app-layout#toggleLeftSidebar" }) %>
+        <div class="hidden lg:flex gap-2 items-center justify-between mb-2 sticky top-0 z-10 -mx-4 px-4 py-3 bg-surface">
+          <div class="flex items-center gap-2 min-w-0">
+            <%= tag.div data: { app_layout_target: "navShow" }, hidden: !Current.user.nav_hidden? do %>
+              <%= icon("panel-left-open", as_button: true, title: t("layouts.application.show_menu"), aria_label: t("layouts.application.show_menu"), data: { action: "app-layout#toggleNav" }) %>
+            <% end %>
 
             <% if content_for?(:breadcrumbs) %>
               <%= yield :breadcrumbs %>
@@ -171,23 +96,20 @@ end %>
             <% end %>
           </div>
 
-          <div class="flex items-center gap-2">
+          <div class="flex items-center gap-1 shrink-0">
             <%= render "layouts/shared/insights_button" %>
-
-            <button type="button"
-                    class="inline-flex items-center justify-center w-9 h-9 pointer-coarse:w-11 pointer-coarse:h-11 rounded-lg text-secondary hover:text-primary hover:bg-container-inset-hover transition-colors focus-ring"
-                    data-action="click->privacy-mode#toggle"
-                    data-privacy-mode-target="toggle"
-                    title="<%= t("layouts.application.privacy_mode") %>"
-                    aria-label="<%= t("layouts.application.privacy_mode") %>"
-                    aria-pressed="false">
-              <%= icon("eye-off", size: "sm", data: { privacy_mode_target: "iconOff" }) %>
-              <%= icon("eye", size: "sm", class: "hidden", data: { privacy_mode_target: "iconOn" }) %>
-            </button>
+            <%= render "layouts/shared/privacy_toggle" %>
 
             <% if assistant_enabled %>
-              <%= icon("panel-right", as_button: true, data: { action: "app-layout#toggleRightSidebar" }) %>
+              <%= icon("sparkles",
+                    as_button: true,
+                    title: t("layouts.application.toggle_assistant"),
+                    aria_label: t("layouts.application.toggle_assistant"),
+                    aria: { expanded: Current.user.assistant_panel_open?.to_s, controls: "assistant-panel" },
+                    data: { app_layout_target: "rightToggle", action: "app-layout#toggleRightSidebar" }) %>
             <% end %>
+
+            <%= icon("panel-right", as_button: true, title: t("layouts.application.toggle_accounts"), aria_label: t("layouts.application.toggle_accounts"), data: { action: "app-layout#toggleLeftSidebar" }) %>
           </div>
         </div>
       <% end %>
@@ -201,17 +123,30 @@ end %>
       <%= yield %>
     <% end %>
 
+    <%# DESKTOP - Accounts column. A page that places the column inside its own
+        grid (the home does, so the column scrolls with the plan) renders it
+        there instead. %>
+    <% unless content_for?(:inline_accounts_panel) %>
+      <%= render "layouts/shared/accounts_panel" do %><%= yield :sidebar %><% end %>
+    <% end %>
+
     <% if assistant_enabled %>
-      <%# DESKTOP - Right sidebar %>
-      <%= tag.div class: class_names(
-            "hidden lg:block relative h-full shrink-0 transition-[width] duration-300 border-divider",
-            Current.user.show_ai_sidebar? ? [expanded_sidebar_class, "border-l"] : [collapsed_sidebar_class, "border-l-0"],
-          ),
-          style: "max-width: var(--right-sidebar-width, 400px)",
-          inert: !Current.user.show_ai_sidebar?,
-          data: { app_layout_target: "rightSidebar", sidebar_resize_target: "rightSidebar" } do %>
+      <%# DESKTOP - Assistant. It floats over the page instead of taking a
+          column, and stays open from one page to the next until closed. %>
+      <%= tag.aside id: "assistant-panel",
+            class: class_names(
+              "assistant-panel hidden lg:flex flex-col fixed inset-y-4 right-4 z-30 w-full bg-surface rounded-3xl shadow-border-xl",
+              "assistant-panel--closed" => !Current.user.assistant_panel_open?
+            ),
+            style: "max-width: var(--right-sidebar-width, 400px)",
+            aria: { label: t("layouts.application.nav.assistant") },
+            data: { app_layout_target: "rightSidebar", sidebar_resize_target: "rightSidebar", action: "keydown.esc->app-layout#closeRightSidebar" } do %>
         <%= render "layouts/shared/sidebar_resize_handle", side: "right" %>
-        <%= tag.div id: "chat-container", class: "relative h-full px-4 overflow-y-auto", data: { controller: "chat hotkey", chat_response_timeout_value: Chat.response_timeout_ms, turbo_permanent: true } do %>
+        <div class="flex items-center justify-between pl-6 pr-3 pt-3">
+          <h2 class="text-lg font-bold tracking-tight text-primary"><%= t("layouts.application.nav.assistant") %></h2>
+          <%= icon("x", as_button: true, title: t("layouts.application.close_assistant"), aria_label: t("layouts.application.close_assistant"), data: { action: "app-layout#closeRightSidebar" }) %>
+        </div>
+        <%= tag.div id: "chat-container", class: "relative grow min-h-0 px-4 pb-4 overflow-y-auto rounded-b-3xl", data: { controller: "chat hotkey", chat_response_timeout_value: Chat.response_timeout_ms, turbo_permanent: true } do %>
           <div class="flex flex-col h-full justify-between shrink-0">
             <%= turbo_frame_tag chat_frame, src: chat_view_path(@chat), loading: "lazy", class: "h-full" do %>
               <div class="flex justify-center items-center h-full">
@@ -229,13 +164,9 @@ end %>
       <% end %>
     <% end %>
 
-    <%# MOBILE - Bottom Nav %>
-    <%= tag.nav class: "lg:hidden fixed bottom-0 left-0 right-0 bg-surface z-10 border-t border-tertiary flex justify-around pb-[env(safe-area-inset-bottom)]",
-      data: { viewport_target: "bottomNav" } do %>
-      <% mobile_nav_items.reject { |item| item[:desktop_only] }.each do |nav_item| %>
-        <%= render "layouts/shared/nav_item", **nav_item %>
-      <% end %>
-    <% end %>
+    <%# MOBILE - Bottom bar %>
+    <%= render "layouts/shared/mobile_dock", items: mobile_nav_items, intro_mode: intro_mode %>
+
     <%# "What's new" release highlight: one dialog per deployed release,
         shown on first interaction and tracked per account. %>
     <% unless intro_mode %>

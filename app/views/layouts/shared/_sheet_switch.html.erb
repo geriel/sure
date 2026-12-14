@@ -1,0 +1,8 @@
+<%# locals: (id:, label:, hint:, checked:, data:) %>
+<div class="flex items-center justify-between gap-4 min-h-16 pl-5 pr-4 py-2 rounded-xl bg-container-inset">
+  <label for="<%= id %>" class="text-sm font-semibold text-primary">
+    <%= label %>
+    <span class="block text-xs font-normal text-secondary"><%= hint %></span>
+  </label>
+  <%= render DS::Toggle.new(id: id, name: id.underscore, checked: checked, data: data) %>
+</div>

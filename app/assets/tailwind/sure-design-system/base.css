@@ -48,12 +48,12 @@
   }
 
   input[type='radio'] {
-    @apply border-gray-300 text-indigo-600 focus:ring-indigo-600;
+    @apply border-gray-500 text-brand checked:bg-brand focus:ring-brand;
     /* Default light mode */
 
     @variant theme-dark {
       /* Dark mode radio button base and checked styles */
-      @apply border-gray-600 bg-gray-700 checked:bg-blue-500 focus:ring-blue-500 focus:ring-offset-gray-800;
+      @apply border-alpha-white-500 bg-gray-700 checked:bg-brand focus:ring-brand focus:ring-offset-gray-800;
     }
   }
 }

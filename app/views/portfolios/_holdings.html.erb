@@ -41,7 +41,7 @@
       <% else %>
         <%= render DS::FilledIcon.new(variant: :text, text: row.name, size: "md", rounded: true) %>
       <% end %>
-      <div class="min-w-0 space-y-0.5 text-left">
+      <div class="min-w-32 space-y-0.5 text-left">
         <%= tag.p row.name, class: "wrap-anywhere" %>
         <div class="flex items-center gap-2">
           <%= tag.p row.ticker, class: "text-secondary text-xs uppercase" %>

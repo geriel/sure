@@ -3,14 +3,17 @@ import {
   SIDEBAR_ABS_MAX,
   SIDEBAR_DEFAULTS,
   clampSidebarWidth,
+  navbarWidth,
 } from "utils/sidebar_resize";
 import {
   holdLayoutAnimating,
   markLayoutAnimating,
 } from "utils/layout_animating";
 
-// Drives the draggable dividers on the left (accounts) and right (assistant)
-// sidebars. The chosen width is stored as a CSS variable on the root layout
+// Drives the draggable dividers of the accounts column ("left" in the code) and
+// the assistant panel ("right"). Both sit at the right of the page with the
+// divider on their left edge; the assistant floats over the page, so neither
+// takes room from the other. The chosen width is stored as a CSS variable on the root layout
 // element and on <html> (consumed via `max-width: var(--left-sidebar-width)`) and persisted
 // per-device in localStorage. Width changes compose with the show/hide toggle
 // owned by app_layout_controller — collapsing wins via `w-0`, reopening
@@ -134,11 +137,7 @@ export default class extends Controller {
 
     const { side, sidebar } = this.#drag;
     const rect = sidebar.getBoundingClientRect();
-    // Left handle sits on the sidebar's right edge; right handle on its left.
-    const raw =
-      side === "left" ? event.clientX - rect.left : rect.right - event.clientX;
-
-    this.#setWidth(side, this.#clamp(side, raw));
+    this.#setWidth(side, this.#clamp(side, rect.right - event.clientX));
   }
 
   #endResize() {
@@ -160,16 +159,13 @@ export default class extends Controller {
   }
 
   #keyResize(event, side) {
-    // A left sidebar grows as its right edge moves right; a right sidebar grows
-    // as its left edge moves left. Mirror the arrow direction per side so the
-    // key matches the visual edge movement.
-    const dir = side === "left" ? 1 : -1;
+    // The divider is on the panel's left edge: moving it left widens the panel.
     const step = this.constructor.KEY_STEP;
     let next;
     if (event.key === "ArrowRight") {
-      next = this.#currentWidth(side) + dir * step;
+      next = this.#currentWidth(side) - step;
     } else if (event.key === "ArrowLeft") {
-      next = this.#currentWidth(side) - dir * step;
+      next = this.#currentWidth(side) + step;
     } else if (event.key === "Home") {
       next = SIDEBAR_DEFAULTS[side];
     } else {
@@ -203,9 +199,8 @@ export default class extends Controller {
     }
     const requested = Number.isFinite(stored) ? stored : SIDEBAR_DEFAULTS[side];
     const width = this.#clamp(side, requested);
-    // #clamp reads the other sidebar's size, laying the page out at the
-    // width it has now, so a different stored width would animate the
-    // sidebar (its max-width) on every page load, laying out the activity
+    // A stored width other than the one the page was laid out at would animate
+    // the sidebar (its max-width) on every page load, laying out the activity
     // rows each frame. A restored width applies at once instead.
     const sidebar = this.#sidebar(side);
     if (sidebar) sidebar.style.transition = "none";
@@ -217,17 +212,12 @@ export default class extends Controller {
   }
 
   #clamp(side, rawWidth) {
-    const opposite = this.#sidebar(side === "left" ? "right" : "left");
-    // Use the opposite sidebar's *rendered* width, not its stored CSS variable:
-    // a collapsed sidebar renders at 0 (w-0), so its space is correctly freed
-    // for this one instead of staying reserved at the stored value.
-    const otherWidth = opposite
-      ? Math.round(opposite.getBoundingClientRect().width)
-      : 0;
+    const viewportWidth = window.innerWidth || 1280;
+    const nav = document.querySelector("[data-app-layout-target='nav']");
 
     return clampSidebarWidth(rawWidth, {
-      viewportWidth: window.innerWidth || 1280,
-      otherWidth,
+      viewportWidth,
+      navbarWidth: navbarWidth(viewportWidth, nav?.hidden ?? false),
       absMax: SIDEBAR_ABS_MAX[side],
     });
   }

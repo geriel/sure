@@ -1,0 +1,36 @@
+<%# locals: (plan:, view_params:) %>
+<% budget = plan.budget %>
+<% month_link = ->(param) { root_path(view_params.merge(plan_month: param)) } %>
+
+<div class="flex items-center gap-1" role="group" aria-label="<%= t(".month") %>">
+  <% if budget.previous_budget_param %>
+    <%= render DS::Link.new(
+          variant: "icon",
+          icon: "chevron-left",
+          href: month_link.call(budget.previous_budget_param),
+          aria: { label: t(".previous_month") },
+          title: t(".previous_month")
+        ) %>
+  <% end %>
+
+  <p class="min-w-36 px-1 text-center text-base font-semibold text-primary first-letter:uppercase"><%= budget.name %></p>
+
+  <% if budget.next_budget_param %>
+    <%= render DS::Link.new(
+          variant: "icon",
+          icon: "chevron-right",
+          href: month_link.call(budget.next_budget_param),
+          aria: { label: t(".next_month") },
+          title: t(".next_month")
+        ) %>
+  <% end %>
+
+  <% unless plan.current? %>
+    <%= render DS::Link.new(
+          variant: "outline",
+          size: "sm",
+          text: t(".this_month"),
+          href: month_link.call(nil)
+        ) %>
+  <% end %>
+</div>

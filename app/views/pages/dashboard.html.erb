@@ -1,13 +1,23 @@
 <% content_for :page_header do %>
-  <div class="space-y-1 mb-6 flex gap-4 justify-between items-center lg:items-start">
-    <div class="space-y-1">
-      <h1 class="text-xl lg:text-3xl font-medium text-primary">
-        <%= t("pages.dashboard.welcome", name: Current.user.first_name) %>
-      </h1>
-      <p class="text-sm lg:text-base text-secondary">
-        <%= t("pages.dashboard.subtitle") %>
-      </p>
-    </div>
+  <div class="mb-4 lg:mb-5 flex flex-wrap gap-x-4 gap-y-3 justify-between items-center">
+    <% if @month_plan %>
+      <div class="min-w-0">
+        <p class="text-sm text-secondary"><%= t("pages.dashboard.greeting", name: Current.user.first_name) %></p>
+        <h1 class="text-2xl lg:text-3xl font-extrabold tracking-tight text-primary" data-testid="home-title"><%= t("pages.dashboard.month_plan.title") %></h1>
+      </div>
+
+      <%= tag.div render("pages/dashboard/month_plan/header", plan: @month_plan, view_params: @dashboard_view_params),
+            class: "order-last lg:order-none w-full lg:w-auto flex justify-center lg:grow" %>
+    <% else %>
+      <div class="space-y-1">
+        <h1 class="text-2xl lg:text-3xl font-extrabold tracking-tight text-primary" data-testid="home-title">
+          <%= t("pages.dashboard.welcome", name: Current.user.first_name) %>
+        </h1>
+        <p class="text-sm lg:text-base text-secondary">
+          <%= t("pages.dashboard.subtitle") %>
+        </p>
+      </div>
+    <% end %>
 
     <div class="flex items-center gap-2">
       <% if accessible_accounts.any? %>
@@ -57,11 +67,47 @@
   </div>
 <% end %>
 
+<% if @month_plan %>
+  <% content_for :inline_accounts_panel, "true" %>
+
+  <% if @plan_switch_options.size > 1 %>
+    <div class="mb-4">
+      <%= render "budgets/owner_switcher",
+            switch_options: @plan_switch_options,
+            switch_path: ->(owner_param) { root_path(@dashboard_view_params.merge(owner: owner_param)) } %>
+    </div>
+  <% end %>
+
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-0 mb-8">
+    <div class="contents lg:flex lg:flex-col lg:gap-4 lg:flex-1 lg:min-w-0">
+      <% if @plan_budget.initialized? %>
+        <%= render "pages/dashboard/month_plan/summary", plan: @month_plan %>
+        <%= render "pages/dashboard/month_plan/plan", plan: @month_plan, editable: @plan_editable %>
+      <% else %>
+        <%= render "pages/dashboard/month_plan/empty", budget: @plan_budget, source_budget: @plan_source_budget, editable: @plan_editable %>
+      <% end %>
+
+      <div class="order-7 @container">
+        <%= tag.div class: class_names("grid gap-3 lg:gap-4 items-start", "@3xl:grid-cols-2" => @upcoming_bills) do %>
+          <%= render "pages/dashboard/month_plan/upcoming_bills", occurrences: @upcoming_bills if @upcoming_bills %>
+          <%= render "pages/dashboard/month_plan/recent_entries", entries: @recent_entries %>
+        <% end %>
+      </div>
+    </div>
+
+    <%= render "layouts/shared/accounts_panel", inline: true do %>
+      <%= render "net_worths/card", balance_sheet: @balance_sheet %>
+      <%= render "pages/dashboard/month_plan/ring", plan: @month_plan, balance_sheet: @balance_sheet %>
+    <% end %>
+  </div>
+<% end %>
+
 <%= turbo_frame_tag "dashboard_sections", target: "_top" do %>
   <%= render "shared/exchange_rate_notes", family: Current.family, classes: "mb-4" %>
 
   <% if accessible_accounts.any? %>
-    <div class="flex items-center justify-end mb-4">
+    <div class="flex items-center justify-between gap-3 mb-4">
+      <h2 class="text-xl font-bold tracking-tight text-primary"><%= t("pages.dashboard.analysis") %></h2>
       <%# Keeps the widgets' own months and filters; a preset replaces any custom range. %>
       <%= render UI::PeriodPicker.new(selected: @period, url: root_path, frame: "dashboard_sections", extra_params: @dashboard_view_params.except(:start_date, :end_date)) %>
     </div>
@@ -118,7 +164,7 @@
   <% if accessible_accounts.any? %>
     <% @dashboard_sections.each do |section| %>
       <section
-        class="bg-container rounded-xl shadow-border-xs transition-all group focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 [-webkit-touch-callout:none]<%= " 2xl:col-span-2" if two_column && section[:layout][:col_span] == "full" %>"
+        class="bg-container rounded-2xl shadow-border-xs transition-all group focus:outline-none focus-visible:ring-2 focus-visible:ring-gray-900 focus-visible:ring-offset-2 [-webkit-touch-callout:none]<%= " 2xl:col-span-2" if two_column && section[:layout][:col_span] == "full" %>"
         style="<%= "--dash-widget-h: #{section[:layout][:height_px]}px;" if section[:layout][:grow] %>"
         data-sortable-list-target="item"
         data-sortable-list-id="<%= section[:key] %>"

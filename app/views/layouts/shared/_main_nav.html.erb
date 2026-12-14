@@ -1,0 +1,48 @@
+<%# locals: (items:, home_path:, intro_mode: false, hidden: false) %>
+<%# Labelled menu from xl, an icon rail between lg and xl. Its width is known to
+    utils/sidebar_resize.js and to the head script (the accounts column is sized
+    against the room it leaves): keep them in step. %>
+<%= tag.nav aria: { label: t("layouts.application.main_nav") },
+      class: "hidden lg:flex flex-col shrink-0 w-[84px] xl:w-[212px] my-4 ml-4 px-2.5 py-4 gap-1 bg-container rounded-3xl overflow-y-auto no-scrollbar",
+      data: { app_layout_target: "nav" },
+      hidden: hidden do %>
+  <div class="flex flex-col xl:flex-row items-center justify-between gap-1 xl:pl-3 mb-2">
+    <%= link_to home_path, class: "rounded-lg focus-ring", aria: { label: product_name } do %>
+      <%= image_tag "logomark-color.svg", class: "w-9 h-9", alt: "" %>
+    <% end %>
+    <%= icon("panel-left-close",
+          as_button: true,
+          title: t("layouts.application.hide_menu"),
+          aria_label: t("layouts.application.hide_menu"),
+          data: { action: "app-layout#toggleNav", app_layout_target: "navHide" }) %>
+  </div>
+
+  <% unless intro_mode %>
+    <%= link_to new_transaction_path,
+          class: "flex items-center justify-center gap-2 h-12 shrink-0 mb-3 rounded-full button-bg-primary hover:button-bg-primary-hover text-on-brand text-sm font-semibold whitespace-nowrap focus-ring press-scale",
+          title: t("layouts.application.new_transaction"),
+          data: { turbo_frame: "modal" } do %>
+      <%= icon("plus", color: "current") %>
+      <span class="sr-only xl:not-sr-only"><%= t("layouts.application.new_transaction") %></span>
+    <% end %>
+  <% end %>
+
+  <ul class="space-y-1">
+    <% items.each do |nav_item| %>
+      <li><%= render "layouts/shared/nav_item", **nav_item %></li>
+    <% end %>
+  </ul>
+
+  <div class="mt-auto pt-4 flex flex-col xl:flex-row items-center gap-2 xl:px-1">
+    <%= render "users/user_menu", user: Current.user, intro_mode: intro_mode %>
+    <span class="hidden xl:block min-w-0 grow truncate text-sm font-semibold text-primary"><%= Current.user.first_name.presence || Current.user.display_name %></span>
+    <%= render DS::Link.new(
+      variant: "icon",
+      icon: "message-circle-question",
+      href: "https://discord.gg/36ZGBsxYEK",
+      target: "_blank",
+      title: t("layouts.application.help"),
+      aria: { label: t("layouts.application.help") }
+    ) %>
+  </div>
+<% end %>

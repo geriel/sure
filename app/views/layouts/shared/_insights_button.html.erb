@@ -7,7 +7,7 @@
         and deliberately skips prefetch requests, so a prefetched
         response served on click would never clear the badge. %>
     <%= link_to insights_path,
-        class: "relative inline-flex items-center justify-center w-9 h-9 pointer-coarse:w-11 pointer-coarse:h-11 rounded-lg text-secondary hover:text-primary hover:bg-container-inset-hover transition-colors focus-ring",
+        class: "relative inline-flex items-center justify-center w-9 h-9 pointer-coarse:w-11 pointer-coarse:h-11 rounded-full text-secondary hover:text-primary hover:bg-container-inset-hover transition-colors focus-ring",
         aria: { label: t("layouts.application.insights") },
         data: { turbo_prefetch: false } do %>
     <%# `as: :span` + `html_class:` so the tooltip trigger fills this

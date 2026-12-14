@@ -6,12 +6,13 @@ require "application_system_test_case"
 # draw once, at the size the animation ends on (utils/settled_resize).
 class ChartSidebarResizeTest < ApplicationSystemTestCase
   include EntriesTestHelper
-  NET_WORTH = "#main [data-controller~='time-series-chart']".freeze
+  NET_WORTH = "#netWorthChart".freeze
 
   setup do
+    %w[net_worth_chart outflows_donut].each { |key| users(:family_admin).update_dashboard_section_hidden(key, false) }
     sign_in users(:family_admin)
     page.driver.browser.manage.window.resize_to(1100, 900)
-    visit root_path
+    visit_dashboard
     assert_selector "#{NET_WORTH} svg"
     wait_until_settled
   end
@@ -24,7 +25,7 @@ class ChartSidebarResizeTest < ApplicationSystemTestCase
     assert_selector "#main [data-controller~='sankey-chart'] svg"
     page.execute_script(<<~JS)
       // The charts that redraw through SettledResize (the donut sizes itself).
-      window.__charts = Array.from(document.querySelectorAll("#main [data-controller]"))
+      window.__charts = Array.from(document.querySelectorAll("#dashboard_sections [data-controller]"))
         .filter((el) => el.dataset.controller.split(" ").some((name) => ["time-series-chart", "sankey-chart", "bar-chart", "spending-chart"].includes(name)));
       window.__draws = window.__charts.map(() => 0);
       window.__widths = window.__charts.map((chart) => chart.querySelector("svg")?.parentElement.clientWidth);
@@ -131,7 +132,7 @@ class ChartSidebarResizeTest < ApplicationSystemTestCase
       "in a box of its own" => "const box = document.createElement('div'); box.append(bar); document.body.append(box);",
       "fixed, directly in the body" => "bar.style.position = 'fixed'; bar.style.top = '0'; document.body.append(bar);"
     }.each do |where, place|
-      visit root_path
+      visit_dashboard
       assert_selector "#{NET_WORTH} svg"
       wait_until_settled
 
@@ -167,7 +168,7 @@ class ChartSidebarResizeTest < ApplicationSystemTestCase
   # step, overlapping or needlessly cut back until the end: it redraws then.
   test "the bar chart shows the labels that fit its width on every frame of a sidebar animation" do
     page.driver.browser.manage.window.resize_to(1400, 900)
-    visit root_path
+    visit_dashboard
     bar = "#main [data-controller~='bar-chart']"
     assert_selector "#{bar} svg"
     page.execute_script(%(document.querySelector("#{bar}").scrollIntoView({ block: "center" })))
@@ -414,8 +415,8 @@ class ChartSidebarResizeTest < ApplicationSystemTestCase
     account = family.accounts.create!(name: "Sankey checking", currency: "USD", balance: 0, accountable: Depository.new)
     create_transaction(account: account, category: parent, amount: 100, date: Date.current - 2)
     create_transaction(account: account, category: child, amount: 50, date: Date.current - 2)
-    page.driver.browser.manage.window.resize_to(1400, 900)
-    visit root_path
+    page.driver.browser.manage.window.resize_to(1050, 900)
+    visit_dashboard
     sankey = "#main [data-controller~='sankey-chart']"
     assert_selector "#{sankey} svg"
     page.execute_script(%(document.querySelector("#{sankey}").scrollIntoView({ block: "center" })))
@@ -536,6 +537,18 @@ class ChartSidebarResizeTest < ApplicationSystemTestCase
   end
 
   private
+    # The dashboard is the one page with every kind of chart, but it lays its
+    # widgets below the accounts column, where toggling it resizes none of
+    # them. They are moved beside the column, as charts are on other pages.
+    def visit_dashboard
+      visit root_path
+      assert_selector "#dashboard_sections"
+      page.execute_script(<<~JS)
+        const sidebar = document.querySelector("[data-app-layout-target='leftSidebar']");
+        sidebar.previousElementSibling.append(document.getElementById("dashboard_sections"));
+      JS
+    end
+
     def toggle_left_sidebar
       # The toggle saves the preference first; the test layout has no csrf meta tag.
       page.execute_script(%(if (!document.querySelector("[name='csrf-token']")) { const m = document.createElement("meta"); m.name = "csrf-token"; m.content = "test"; document.head.append(m) }))

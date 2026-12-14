@@ -1,0 +1,71 @@
+<%# locals: (plan:, editable:) %>
+<% budget = plan.budget %>
+
+<section class="order-5 bg-container rounded-2xl px-1 pt-5 pb-2 lg:px-3 lg:pt-6 lg:pb-3 @container" aria-label="<%= t(".label") %>">
+  <div class="px-3">
+    <div class="flex flex-wrap items-end justify-between gap-x-5 gap-y-2">
+      <div>
+        <p class="text-sm text-secondary"><%= plan.future? ? t(".planned") : (plan.past? ? t(".spent_past") : t(".spent")) %></p>
+        <p class="text-4xl font-extrabold tracking-tighter text-primary tabular-nums privacy-sensitive"><%= format_money(plan.future? ? plan.planned_money : plan.spent_money) %></p>
+        <% unless plan.future? %>
+          <p class="text-sm text-secondary"><%= t(".of_planned_html", amount: tag.span(format_money(plan.planned_money), class: "privacy-sensitive tabular-nums")) %></p>
+        <% end %>
+      </div>
+
+      <p class="text-sm text-secondary @lg:text-right">
+        <% if plan.over? %>
+          <span class="block text-lg font-bold text-destructive tabular-nums privacy-sensitive"><%= format_money(plan.remaining_money.abs) %></span>
+          <%= t(".above_plan") %>
+        <% elsif plan.past? %>
+          <span class="block text-lg font-bold text-primary tabular-nums privacy-sensitive"><%= format_money(plan.remaining_money) %></span>
+          <%= t(".below_plan") %>
+        <% else %>
+          <span class="block text-lg font-bold text-primary tabular-nums privacy-sensitive"><%= t(".per_day", amount: format_money(plan.daily_allowance_money)) %></span>
+          <%= plan.future? ? t(".per_day_hint_future") : t(".per_day_hint", date: l(budget.end_date, format: :short)) %>
+        <% end %>
+      </p>
+    </div>
+
+    <%= render "pages/dashboard/month_plan/bar",
+          percent: plan.percent_spent,
+          status: plan.over? ? :over : :on_track,
+          today_percent: plan.today_percent,
+          size: :lead %>
+  </div>
+
+  <% if plan.rows.any? %>
+    <div class="plan-row plan-row--head px-3 pt-4 pb-1 text-xs font-medium text-subdued" style="--today: <%= plan.today_percent || 0 %>%" aria-hidden="true">
+      <span class="plan-row__name hidden @2xl:block"><%= t(".columns.category") %></span>
+      <span class="plan-row__spent hidden @2xl:block text-right"><%= t(".columns.spent") %></span>
+      <span class="plan-row__goal hidden @2xl:block text-right"><%= t(".columns.goal") %></span>
+      <span class="plan-row__bar relative h-5">
+        <% if plan.today_percent %>
+          <span class="plan-today-label text-brand font-bold"><%= t(".today", day: plan.today.day) %></span>
+        <% end %>
+      </span>
+      <span class="plan-row__left hidden @2xl:block text-right"><%= t(".columns.remaining") %></span>
+    </div>
+
+    <ul>
+      <% plan.rows.each do |row| %>
+        <%= render "pages/dashboard/month_plan/row", row: row, plan: plan, editable: editable %>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="px-3 py-6 text-sm text-secondary"><%= t(".no_goals") %></p>
+  <% end %>
+
+  <% if plan.overallocated_money %>
+    <p class="mx-3 mt-3 flex items-start gap-2 px-4 py-3 rounded-xl bg-warning/10 text-sm text-primary">
+      <%= icon("triangle-alert", size: "sm", color: "warning", class: "mt-0.5") %>
+      <span><%= t(".overallocated_html", amount: tag.strong(format_money(plan.overallocated_money), class: "privacy-sensitive tabular-nums")) %></span>
+    </p>
+  <% end %>
+
+  <div class="flex flex-wrap items-center justify-end gap-2 px-3 pt-3 pb-1">
+    <% if editable %>
+      <%= render DS::Link.new(text: t(".edit_plan"), variant: "ghost", size: "sm", icon: "sliders-horizontal", href: edit_budget_path(budget, **budget_owner_query)) %>
+    <% end %>
+    <%= render DS::Link.new(text: t(".open_budget"), variant: "outline", size: "sm", href: budget_path(budget, **budget_owner_query)) %>
+  </div>
+</section>

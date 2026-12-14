@@ -30,7 +30,7 @@
       <%= form_with url: family_exports_path, method: :post, class: "space-y-4" do |form| %>
         <div class="flex gap-3">
           <%= link_to t(".cancel"), "#", class: "flex-1 text-center px-4 py-2 text-primary bg-surface border border-primary rounded-lg hover:bg-surface-hover", data: { action: "click->modal#close" } %>
-          <%= form.submit t(".export_data"), class: "flex-1 bg-inverse text-inverse rounded-lg px-4 py-2 cursor-pointer hover:bg-inverse-hover" %>
+          <%= form.submit t(".export_data"), class: "flex-1 button-bg-primary hover:button-bg-primary-hover text-on-brand rounded-full px-4 py-2 text-sm font-semibold cursor-pointer focus-ring" %>
         </div>
       <% end %>
     </div>

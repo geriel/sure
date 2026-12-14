@@ -19,7 +19,7 @@ class DS::LinkTest < ViewComponent::TestCase
 
     classes = page.find("a")[:class].split
     assert_includes classes, "items-center"
-    assert_includes classes, "gap-1"
+    assert_includes classes, "gap-1.5"
     refute_includes classes, "inline-flex"
   end
 

@@ -1,11 +1,11 @@
 {
   "$schema": "https://design-tokens.github.io/community-group/format/",
-  "$version": "2.1.0",
+  "$version": "3.0.0",
   "$description": "Sure design tokens. Single source of truth. Hand-edit; run `npm run tokens:build` to regenerate CSS. Template syntax in $value strings: `{path.to.token}` resolves to `var(--path-to-token)`; `{path|N%}` becomes `--alpha(var(--path) / N%)`. Utility tokens whose value lacks `{}` are treated as raw Tailwind class lists for @apply.",
 
   "font": {
     "sans": {
-      "$value": "'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
+      "$value": "'Figtree', 'Geist', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif",
       "$type": "fontFamily"
     },
     "mono": {
@@ -20,41 +20,51 @@
 
   "color": {
     "white": { "$value": "#ffffff", "$type": "color" },
-    "black": { "$value": "#0B0B0B", "$type": "color" },
+    "black": { "$value": "#120F1C", "$type": "color" },
 
     "success":     { "$value": "{color.green.700}",  "$type": "color", "$extensions": { "sure.dark": "{color.green.400}" } },
     "warning":     { "$value": "{color.yellow.600}", "$type": "color", "$extensions": { "sure.dark": "{color.yellow.400}" } },
-    "destructive": { "$value": "{color.red.500}",    "$type": "color", "$extensions": { "sure.dark": "{color.red.400}" } },
+    "destructive": { "$value": "{color.red.600}",    "$type": "color", "$extensions": { "sure.dark": "{color.red.400}" } },
     "info":        { "$value": "{color.blue.600}",   "$type": "color", "$extensions": { "sure.dark": "{color.blue.500}" } },
     "shadow":      { "$value": "{color.black|6%}",   "$type": "color", "$extensions": { "sure.dark": "{color.white|8%}" } },
 
-    "link":                  { "$value": "{color.blue.600}",         "$type": "color", "$extensions": { "sure.dark": "{color.blue.500}" } },
-    "focus-ring":            { "$value": "{color.alpha-black.700}",  "$type": "color", "$extensions": { "sure.dark": "{color.alpha-white.700}" } },
+    "link":                  { "$value": "{color.brand-hover}",         "$type": "color", "$extensions": { "sure.dark": "{color.brand}" } },
+    "focus-ring":            { "$value": "{color.brand-hover}",  "$type": "color", "$extensions": { "sure.dark": "{color.brand}" } },
     "tertiary":              { "$value": "{color.alpha-black.100}",  "$type": "color", "$extensions": { "sure.dark": "{color.alpha-white.200}" } },
-    "surface":               { "$value": "{color.gray.50}",          "$type": "color", "$extensions": { "sure.dark": "{color.black}" } },
-    "surface-hover":         { "$value": "{color.gray.100}",         "$type": "color", "$extensions": { "sure.dark": "{color.gray.800}" } },
-    "surface-inset":         { "$value": "{color.gray.100}",         "$type": "color", "$extensions": { "sure.dark": "{color.gray.800}" } },
-    "surface-inset-hover":   { "$value": "{color.gray.200}",         "$type": "color", "$extensions": { "sure.dark": "{color.gray.800}" } },
+    "surface":               { "$value": "#EAE8F3",          "$type": "color", "$extensions": { "sure.dark": "{color.black}" } },
+    "surface-hover":         { "$value": "{color.gray.200}",         "$type": "color", "$extensions": { "sure.dark": "{color.gray.800}" } },
+    "surface-inset":         { "$value": "{color.gray.200}",         "$type": "color", "$extensions": { "sure.dark": "{color.gray.800}" } },
+    "surface-inset-hover":   { "$value": "{color.gray.300}",         "$type": "color", "$extensions": { "sure.dark": "{color.gray.700}" } },
     "container":             { "$value": "{color.white}",            "$type": "color", "$extensions": { "sure.dark": "{color.gray.900}" } },
     "container-hover":       { "$value": "{color.gray.50}",          "$type": "color", "$extensions": { "sure.dark": "{color.gray.800}" } },
     "container-inset":       { "$value": "{color.gray.50}",          "$type": "color", "$extensions": { "sure.dark": "{color.gray.800}" } },
     "container-inset-hover": { "$value": "{color.gray.100}",         "$type": "color", "$extensions": { "sure.dark": "{color.gray.700}" } },
-    "nav-indicator":         { "$value": "{color.black}",            "$type": "color", "$extensions": { "sure.dark": "{color.white}" } },
+    "nav-indicator":         { "$value": "{color.brand}",            "$type": "color", "$extensions": { "sure.dark": "{color.brand}" } },
     "toggle-track":          { "$value": "{color.gray.300}",         "$type": "color", "$extensions": { "sure.dark": "{color.gray.700}" } },
     "destructive-subtle":    { "$value": "{color.red.200}",          "$type": "color", "$extensions": { "sure.dark": "{color.red.800}" } },
 
+    "brand":                      { "$value": "#4C3A8C", "$type": "color", "$extensions": { "sure.dark": "#B9A9F3" } },
+    "brand-hover":                { "$value": "#5D49A4", "$type": "color", "$extensions": { "sure.dark": "#CDC1F8" } },
+    "brand-soft":                 { "$value": "#E4DFF5", "$type": "color", "$extensions": { "sure.dark": "#332A5C" } },
+    "brand-panel":                { "$value": "#4C3A8C", "$type": "color", "$extensions": { "sure.dark": "#382B6E" } },
+    "brand-panel-hover":          { "$value": "#5D49A4", "$type": "color", "$extensions": { "sure.dark": "#46378A" } },
+    "on-brand":                   { "$value": "#F6F4FD", "$type": "color", "$extensions": { "sure.dark": "#1C1830" } },
+    "on-brand-panel":             { "$value": "#F6F4FD", "$type": "color" },
+    "on-brand-panel-subdued":     { "$value": "#CFC6EE", "$type": "color" },
+
     "gray": {
-      "25":  { "$value": "#FAFAFA", "$type": "color" },
-      "50":  { "$value": "#F7F7F7", "$type": "color" },
-      "100": { "$value": "#F0F0F0", "$type": "color" },
-      "200": { "$value": "#E7E7E7", "$type": "color" },
-      "300": { "$value": "#CFCFCF", "$type": "color" },
-      "400": { "$value": "#9E9E9E", "$type": "color" },
-      "500": { "$value": "#737373", "$type": "color" },
-      "600": { "$value": "#5C5C5C", "$type": "color" },
-      "700": { "$value": "#363636", "$type": "color" },
-      "800": { "$value": "#242424", "$type": "color" },
-      "900": { "$value": "#171717", "$type": "color" },
+      "25":  { "$value": "#FAF9FD", "$type": "color" },
+      "50":  { "$value": "#F4F2FA", "$type": "color" },
+      "100": { "$value": "#ECE8F6", "$type": "color" },
+      "200": { "$value": "#DFDAEE", "$type": "color" },
+      "300": { "$value": "#C9C3DD", "$type": "color" },
+      "400": { "$value": "#8C86A3", "$type": "color" },
+      "450": { "$value": "#736D8B", "$type": "color" },
+      "500": { "$value": "#5D5775", "$type": "color" },
+      "600": { "$value": "#524B70", "$type": "color" },
+      "700": { "$value": "#3B3556", "$type": "color" },
+      "800": { "$value": "#292440", "$type": "color" },
+      "900": { "$value": "#1C1830", "$type": "color" },
       "DEFAULT": { "$value": "{color.gray.500}",       "$type": "color" },
       "tint-5":  { "$value": "{color.gray.500|5%}",    "$type": "color" },
       "tint-10": { "$value": "{color.gray.500|10%}",   "$type": "color" }
@@ -94,11 +104,11 @@
       "100": { "$value": "#FFDEDB", "$type": "color" },
       "200": { "$value": "#FEB9B3", "$type": "color" },
       "300": { "$value": "#F88C86", "$type": "color" },
-      "400": { "$value": "#ED4E4E", "$type": "color" },
-      "500": { "$value": "#F13636", "$type": "color" },
-      "600": { "$value": "#EC2222", "$type": "color" },
-      "700": { "$value": "#C91313", "$type": "color" },
-      "800": { "$value": "#A40E0E", "$type": "color" },
+      "400": { "$value": "#F0776C", "$type": "color" },
+      "500": { "$value": "#DA4A3F", "$type": "color" },
+      "600": { "$value": "#C2382D", "$type": "color" },
+      "700": { "$value": "#A32C22", "$type": "color" },
+      "800": { "$value": "#86231B", "$type": "color" },
       "900": { "$value": "#7E0707", "$type": "color" },
       "tint-5":  { "$value": "{color.red.500|5%}",  "$type": "color" },
       "tint-10": { "$value": "{color.red.500|10%}", "$type": "color" }
@@ -110,10 +120,10 @@
       "100": { "$value": "#D1FADF", "$type": "color" },
       "200": { "$value": "#A6F4C5", "$type": "color" },
       "300": { "$value": "#6CE9A6", "$type": "color" },
-      "400": { "$value": "#32D583", "$type": "color" },
-      "500": { "$value": "#12B76A", "$type": "color" },
-      "600": { "$value": "#10A861", "$type": "color" },
-      "700": { "$value": "#078C52", "$type": "color" },
+      "400": { "$value": "#4CCB8B", "$type": "color" },
+      "500": { "$value": "#22A868", "$type": "color" },
+      "600": { "$value": "#1B8F58", "$type": "color" },
+      "700": { "$value": "#17784A", "$type": "color" },
       "800": { "$value": "#05603A", "$type": "color" },
       "900": { "$value": "#054F31", "$type": "color" },
       "tint-5":  { "$value": "{color.green.500|5%}",  "$type": "color" },
@@ -248,15 +258,17 @@
   },
 
   "budget": {
-    "unused-fill":      { "$value": "{color.gray.200}", "$type": "color", "$extensions": { "sure.dark": "{color.gray.500}" } },
-    "unallocated-fill": { "$value": "{color.gray.50}",  "$type": "color", "$extensions": { "sure.dark": "{color.gray.700}" } }
+    "unused-fill":      { "$value": "{color.gray.200}", "$type": "color", "$extensions": { "sure.dark": "{color.gray.600}" } },
+    "unallocated-fill": { "$value": "{color.gray.200}",  "$type": "color", "$extensions": { "sure.dark": "{color.gray.700}" } }
   },
 
-  "border": {
-    "radius": {
-      "md": { "$value": "8px",  "$type": "dimension" },
-      "lg": { "$value": "10px", "$type": "dimension" }
-    }
+  "radius": {
+    "sm":  { "$value": "6px",  "$type": "dimension" },
+    "md":  { "$value": "12px", "$type": "dimension" },
+    "lg":  { "$value": "16px", "$type": "dimension" },
+    "xl":  { "$value": "24px", "$type": "dimension" },
+    "2xl": { "$value": "28px", "$type": "dimension" },
+    "3xl": { "$value": "36px", "$type": "dimension" }
   },
 
   "shadow": {
@@ -291,14 +303,14 @@
     "text-primary":   { "$type": "utility", "$value": "{color.gray.900}", "$extensions": { "sure.utility": { "prefix": "text" }, "sure.dark": "{color.white}" } },
     "text-inverse":   { "$type": "utility", "$value": "{color.white}",    "$extensions": { "sure.utility": { "prefix": "text" }, "sure.dark": "{color.gray.900}" } },
     "text-secondary": { "$type": "utility", "$value": "{color.gray.500}", "$extensions": { "sure.utility": { "prefix": "text" }, "sure.dark": "{color.gray.300}" } },
-    "text-subdued":   { "$type": "utility", "$value": "{color.gray.400}", "$extensions": { "sure.utility": { "prefix": "text" }, "sure.dark": "{color.gray.400}" } },
+    "text-subdued":   { "$type": "utility", "$value": "{color.gray.450}", "$extensions": { "sure.utility": { "prefix": "text" }, "sure.dark": "{color.gray.400}" } },
 
     "shadow-border-xs": {
       "$type": "utility",
-      "$value": "{shadow.xs}, 0px 0px 0px 1px {color.alpha-black.50}",
+      "$value": "0px 0px 0px 1px {color.alpha-black.25}",
       "$extensions": {
         "sure.utility": { "raw": "box-shadow" },
-        "sure.dark": "{shadow.xs}, 0px 0px 0px 1px {color.alpha-white.50}"
+        "sure.dark": "0px 0px 0px 1px {color.alpha-white.25}"
       }
     },
     "shadow-border-sm": {
@@ -344,22 +356,22 @@
 
     "divide-subdued":     { "$type": "utility", "$value": "{color.alpha-black.50}",  "$extensions": { "sure.utility": { "prefix": "divide" }, "sure.dark": "{color.alpha-white.200}" } },
 
-    "button-bg-primary":           { "$type": "utility", "$value": "{color.gray.900}", "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.white}" } },
-    "button-bg-primary-hover":     { "$type": "utility", "$value": "{color.gray.800}", "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.50}" } },
-    "button-bg-secondary":         { "$type": "utility", "$value": "{color.gray.50}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.700}" } },
-    "button-bg-secondary-hover":   { "$type": "utility", "$value": "{color.gray.100}", "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.600}" } },
+    "button-bg-primary":           { "$type": "utility", "$value": "{color.brand}", "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.brand}" } },
+    "button-bg-primary-hover":     { "$type": "utility", "$value": "{color.brand-hover}", "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.brand-hover}" } },
+    "button-bg-secondary":         { "$type": "utility", "$value": "{color.gray.100}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.700}" } },
+    "button-bg-secondary-hover":   { "$type": "utility", "$value": "{color.gray.200}", "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.600}" } },
     "button-bg-secondary-strong":       { "$type": "utility", "$value": "{color.gray.200}", "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.700}" } },
     "button-bg-secondary-strong-hover": { "$type": "utility", "$value": "{color.gray.300}", "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.600}" } },
-    "button-bg-disabled":          { "$type": "utility", "$value": "{color.gray.50}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.700}" } },
+    "button-bg-disabled":          { "$type": "utility", "$value": "{color.gray.200}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.700}" } },
     "button-bg-destructive":       { "$type": "utility", "$value": "{color.red.600}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.red.400}" } },
     "button-bg-destructive-hover": { "$type": "utility", "$value": "{color.red.700}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.red.500}" } },
-    "button-bg-ghost-hover":       { "$type": "utility", "$value": "{color.gray.50}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "bg-gray-800 text-inverse" } },
+    "button-bg-ghost-hover":       { "$type": "utility", "$value": "{color.gray.100}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "bg-gray-800 text-inverse" } },
     "button-bg-outline-hover":     { "$type": "utility", "$value": "{color.gray.100}", "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.700}" } },
-    "button-bg-accent":            { "$type": "utility", "$value": "{color.blue.tint-5}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.blue.tint-5}" } },
-    "button-bg-accent-hover":      { "$type": "utility", "$value": "{color.blue.tint-10}", "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.blue.tint-10}" } },
+    "button-bg-accent":            { "$type": "utility", "$value": "{color.brand-soft}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.brand-soft}" } },
+    "button-bg-accent-hover":      { "$type": "utility", "$value": "{color.gray.200}", "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.700}" } },
 
     "tab-item-active":  { "$type": "utility", "$value": "{color.white}",     "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.700}" } },
-    "tab-item-hover":   { "$type": "utility", "$value": "{color.gray.200}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.800}" } },
-    "tab-bg-group":     { "$type": "utility", "$value": "{color.gray.50}",   "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.alpha-black.700}" } }
+    "tab-item-hover":   { "$type": "utility", "$value": "{color.gray.100}",  "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.gray.800}" } },
+    "tab-bg-group":     { "$type": "utility", "$value": "{color.gray.200}",   "$extensions": { "sure.utility": { "prefix": "bg" }, "sure.dark": "{color.alpha-black.700}" } }
   }
 }

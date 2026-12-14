@@ -59,7 +59,7 @@
     </p>
 
     <div class="h-1.5 bg-container-inset rounded-full overflow-hidden">
-      <div class="h-full rounded-full <%= budget.available_to_spend.negative? ? "bg-destructive" : "bg-inverse" %>"
+      <div class="h-full rounded-full <%= budget.available_to_spend.negative? ? "bg-destructive" : "bg-brand" %>"
            style="inline-size: <%= budget.percent_of_budget_spent.clamp(0, 100).round(1) %>%"></div>
     </div>
 

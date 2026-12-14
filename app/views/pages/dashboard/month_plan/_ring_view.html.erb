@@ -1,0 +1,58 @@
+<%# locals: (view:, budget:) %>
+<%
+  slices = view[:slices]
+  whole = slices.sum(&:amount)
+  slice_id = ->(slice) { "#{view[:id]}-#{slice.key}" }
+  segments = slices.map { |slice| { id: slice_id.call(slice), amount: slice.amount.to_f, color: slice.color, filter_value: slice.filter_value } }
+  clickable = view[:id] != "assets"
+%>
+
+<%= tag.div data: {
+      controller: "donut-chart",
+      donut_chart_segments_value: segments.to_json,
+      donut_chart_segment_height_value: 9,
+      donut_chart_extended_hover_value: true,
+      donut_chart_enable_click_value: clickable,
+      donut_chart_start_date_value: budget.start_date,
+      donut_chart_end_date_value: budget.end_date
+    } do %>
+  <div class="relative w-full max-w-66 aspect-square mx-auto mt-5 mb-4">
+    <div class="absolute inset-0 pointer-events-none" data-donut-chart-target="chartContainer" aria-hidden="true"></div>
+
+    <div class="flex items-center justify-center h-full text-center" data-donut-chart-target="contentContainer">
+      <div data-donut-chart-target="defaultContent">
+        <p class="text-sm text-secondary"><%= view[:center] %></p>
+        <p class="text-2xl font-extrabold tracking-tight text-primary tabular-nums whitespace-nowrap privacy-sensitive" data-donut-chart-target="amount"><%= format_money(view[:total]) %></p>
+      </div>
+
+      <% slices.each do |slice| %>
+        <div id="segment_<%= slice_id.call(slice) %>" class="hidden">
+          <p class="max-w-40 mx-auto text-sm text-secondary truncate"><%= slice.name %></p>
+          <p class="text-2xl font-extrabold tracking-tight text-primary tabular-nums whitespace-nowrap privacy-sensitive" data-donut-chart-target="amount"><%= format_money(Money.new(slice.amount, budget.currency)) %></p>
+          <p class="text-sm text-secondary"><%= t(".share", percent: number_to_percentage(slice.amount / whole * 100, precision: 1, strip_insignificant_zeros: true)) %></p>
+        </div>
+      <% end %>
+    </div>
+  </div>
+
+  <ul>
+    <% slices.each do |slice| %>
+      <% row_classes = "flex items-center gap-3 w-full px-3 py-1.5 pointer-coarse:py-2.5 rounded-full text-sm font-medium text-primary" %>
+      <% row_data = { category_id: slice_id.call(slice), action: "mouseenter->donut-chart#highlightSegment mouseleave->donut-chart#unhighlightSegment" } %>
+      <% row = capture do %>
+        <span class="w-3 h-3 shrink-0 rounded-full" style="background-color: <%= slice.color %>"></span>
+        <span class="grow min-w-0 truncate"><%= slice.name %></span>
+        <span class="font-bold tabular-nums whitespace-nowrap privacy-sensitive"><%= format_money(Money.new(slice.amount, budget.currency)) %></span>
+      <% end %>
+      <li>
+        <% if clickable && slice.filter_value %>
+          <%= link_to row, transactions_path(q: { categories: [ slice.filter_value ], start_date: budget.start_date, end_date: budget.end_date }),
+                class: "#{row_classes} hover:bg-container-inset-hover focus-ring",
+                data: row_data.merge(turbo_prefetch: false) %>
+        <% else %>
+          <%= tag.div row, class: row_classes, data: row_data %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

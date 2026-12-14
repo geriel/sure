@@ -111,7 +111,7 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
 
       # Trigger Capybara's wait mechanism to avoid timing issues with logins.
       # The greeting around it is translated; the user's own name is not.
-      find("h1", text: user.first_name)
+      assert_selector "#main", text: user.first_name
     end
 
     # Drags horizontally across the full width of `element`. Driven off the

@@ -6,6 +6,7 @@
   <%# The summary owns the name's slide: it is what a tap or keyboard focus
       lands on (sidebar_name_marquee_controller). %>
   <%= render DS::Disclosure.new(align: :left, open: is_open,
+        summary_class: "px-2 py-2 rounded-lg cursor-pointer flex items-center justify-between hover:bg-container-hover focus-ring min-h-11",
         summary_data: { controller: "sidebar-name-marquee",
                         action: "focus->sidebar-name-marquee#focus pointerup->sidebar-name-marquee#tap" }) do |disclosure| %>
     <% disclosure.with_summary_content do %>
@@ -81,8 +82,8 @@
         <% end %>
         <%= link_to account_path(account),
                   class: class_names(
-                    "block flex items-center gap-2 px-3 py-2 rounded-lg min-w-0 grow",
-                    page_active?(account_path(account)) ? "bg-container" : "hover:bg-surface-hover"
+                    "block flex items-center gap-2 px-2 py-2 rounded-lg min-w-0 grow",
+                    page_active?(account_path(account)) ? "bg-brand-soft" : "hover:bg-container-hover"
                   ),
                   data: page_active?(account_path(account)) ? { active_account: true } : {},
                   title: account.name do %>
