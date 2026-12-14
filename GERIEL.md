@@ -21,6 +21,7 @@ As migrações do banco rodam sozinhas quando o `web` sobe (`bin/docker-entrypoi
 |---|---|---|
 | `871596d` | Workflow **Imagem (geriel)** e este arquivo | Não se aplica |
 | `dd90d8a` | Aba **Google Gemini** no seletor de provedor de IA (Auto-hospedagem). Preenche o endpoint compatível do Google e um modelo; é um atalho do provedor compatível com a OpenAI, não um provedor novo | Proposto como contribuição (branch `feat/gemini-provider-tab`) |
+| `4aeb846` | Novo visual: cores e fonte próprias (`design/tokens/sure.tokens.json`), menu lateral que pode ser escondido, contas à direita, barra inferior no celular e tela inicial com o plano do mês (`Budget::MonthPlan`), cartão de patrimônio líquido e anel de composição. Nenhuma migração: as escolhas de esconder ficam em `users.preferences`. Os gráficos antigos continuam em **Análises**, na própria tela inicial; "Patrimônio líquido" e "Saídas" começam escondidos lá porque já aparecem no topo, e voltam em **Personalizar** | Não proposto |
 
 Ao trazer uma versão nova do original, confira se ela já inclui algum desses ajustes; se incluir, fique com a versão do original no conflito.
 
