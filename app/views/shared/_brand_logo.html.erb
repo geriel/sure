@@ -1,6 +1,4 @@
-<%# locals: (css: "", kind: :mark, alt: "") %>
-<%# Peleca logo: the blue artwork on the light theme, the white one on the dark
-    theme. kind: :mark is the P alone; :wordmark is the P followed by "eleca". %>
-<% light, dark = kind == :wordmark ? %w[peleca-wordmark.png peleca-wordmark-white.png] : %w[peleca-mark.png peleca-mark-white.png] %>
-<%= image_tag light, class: class_names(css, "theme-dark:hidden"), alt: alt %>
-<%= image_tag dark, class: class_names(css, "hidden theme-dark:block"), alt: alt %>
+<%# locals: (css: "", alt: "") %>
+<%# Peleca logo, the P alone: the blue artwork on the light theme, the white one on the dark theme. %>
+<%= image_tag "peleca-mark.png", class: class_names(css, "theme-dark:hidden"), alt: alt %>
+<%= image_tag "peleca-mark-white.png", class: class_names(css, "hidden theme-dark:block"), alt: alt %>
