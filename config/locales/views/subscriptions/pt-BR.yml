@@ -7,7 +7,7 @@ pt-BR:
       page_title: Fazer upgrade
       account_settings: Configurações da conta
       sign_out: Sair
-      contribute_and_support_sure: "Contribuir e apoiar o Peleca"
+      contribute_and_support_sure: "Contribuir e apoiar a Peleca"
       cta: "Continue apoiando o desenvolvimento desta base de código!"
       header:
         support: "Apoiar"
@@ -17,8 +17,8 @@ pt-BR:
       trialing: "Seus dados serão excluídos em %{days} dias"
       trial_over: "Seu período de teste terminou"
     create:
-      welcome: Boas-vindas ao Peleca!
+      welcome: Boas-vindas à Peleca!
       trial_already_used: Você já iniciou ou concluiu um período de teste. Faça upgrade para continuar.
     success:
-      welcome_with_contribution: Boas-vindas ao Peleca! Agradecemos a sua contribuição.
+      welcome_with_contribution: Boas-vindas à Peleca! Agradecemos a sua contribuição.
       contribution_failed: Ocorreu um erro ao processar sua contribuição. Tente novamente.
