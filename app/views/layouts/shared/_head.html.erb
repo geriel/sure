@@ -24,7 +24,7 @@
     (function () {
       var apply = function () {
         var navHidden = <%= Current.user&.nav_hidden? ? "true" : "false" %>;
-        var nav = navHidden ? 0 : window.innerWidth >= 1280 ? 228 : 100;
+        var nav = navHidden ? 0 : window.innerWidth >= 1280 ? 260 : 100;
         var defaults = { left: 364, right: 400 }, absMax = { left: 480, right: 560 };
         var room = window.innerWidth - nav - 400;
         var width = {};

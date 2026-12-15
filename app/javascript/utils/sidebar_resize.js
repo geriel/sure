@@ -9,7 +9,7 @@
 // Room the main menu takes at the left, its 1rem margin included: the icon
 // rail, the labelled menu from NAVBAR_LABELLED_FROM up, nothing when hidden.
 export const SIDEBAR_NAVBAR_WIDTH = 100;
-export const SIDEBAR_NAVBAR_LABELLED_WIDTH = 228;
+export const SIDEBAR_NAVBAR_LABELLED_WIDTH = 260;
 export const NAVBAR_LABELLED_FROM = 1280;
 
 export function navbarWidth(viewportWidth, hidden = false) {

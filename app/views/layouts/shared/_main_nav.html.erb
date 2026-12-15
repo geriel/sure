@@ -3,14 +3,14 @@
     utils/sidebar_resize.js and to the head script (the accounts column is sized
     against the room it leaves): keep them in step. %>
 <%= tag.nav aria: { label: t("layouts.application.main_nav") },
-      class: "hidden lg:flex flex-col shrink-0 w-[84px] xl:w-[212px] my-4 ml-4 px-2.5 py-4 gap-1 bg-container rounded-3xl overflow-y-auto no-scrollbar",
+      class: "hidden lg:flex flex-col shrink-0 w-[84px] xl:w-[244px] my-4 ml-4 px-2.5 py-4 gap-1 bg-container rounded-3xl overflow-y-auto no-scrollbar",
       data: { app_layout_target: "nav" },
       hidden: hidden do %>
   <div class="flex flex-col xl:flex-row items-center justify-between gap-1 xl:pl-3 mb-2">
     <%= link_to home_path, class: "flex items-center gap-2 rounded-lg focus-ring", aria: { label: product_name } do %>
       <%= render "shared/brand_logo", css: "w-9 h-9" %>
       <%# The name sits next to the mark when the menu is labelled (xl); the icon rail shows the mark alone. %>
-      <span class="hidden xl:inline text-xl font-bold tracking-tight text-primary" aria-hidden="true"><%= product_name %></span>
+      <span class="hidden xl:inline text-[40px] leading-none font-bold tracking-tight text-primary" aria-hidden="true"><%= product_name %></span>
     <% end %>
     <%= icon("panel-left-close",
           as_button: true,

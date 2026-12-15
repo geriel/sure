@@ -4,7 +4,7 @@ import assert from "node:assert/strict"
 // Inline the function to avoid needing a bundler for ESM imports.
 // Must be kept in sync with app/javascript/utils/sidebar_resize.js
 const SIDEBAR_NAVBAR_WIDTH = 100
-const SIDEBAR_NAVBAR_LABELLED_WIDTH = 228
+const SIDEBAR_NAVBAR_LABELLED_WIDTH = 260
 const NAVBAR_LABELLED_FROM = 1280
 const SIDEBAR_MIN_WIDTH = 240
 const SIDEBAR_MIN_MAIN_WIDTH = 400
@@ -33,7 +33,7 @@ function clampSidebarWidth(rawWidth, {
 describe("navbarWidth", () => {
   it("takes the icon rail's room on narrow windows and the labelled menu's on wide ones", () => {
     assert.equal(navbarWidth(1279), 100)
-    assert.equal(navbarWidth(1280), 228)
+    assert.equal(navbarWidth(1280), 260)
   })
 
   it("takes no room while the menu is hidden", () => {
