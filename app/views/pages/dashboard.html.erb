@@ -67,41 +67,9 @@
   </div>
 <% end %>
 
-<% if @month_plan %>
-  <% content_for :inline_accounts_panel, "true" %>
-
-  <% if @plan_switch_options.size > 1 %>
-    <div class="mb-4">
-      <%= render "budgets/owner_switcher",
-            switch_options: @plan_switch_options,
-            switch_path: ->(owner_param) { root_path(@dashboard_view_params.merge(owner: owner_param)) } %>
-    </div>
-  <% end %>
-
-  <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-0 mb-8">
-    <div class="contents lg:flex lg:flex-col lg:gap-4 lg:flex-1 lg:min-w-0">
-      <% if @plan_budget.initialized? %>
-        <%= render "pages/dashboard/month_plan/summary", plan: @month_plan %>
-        <%= render "pages/dashboard/month_plan/plan", plan: @month_plan, editable: @plan_editable %>
-      <% else %>
-        <%= render "pages/dashboard/month_plan/empty", budget: @plan_budget, source_budget: @plan_source_budget, editable: @plan_editable %>
-      <% end %>
-
-      <div class="order-7 @container">
-        <%= tag.div class: class_names("grid gap-3 lg:gap-4 items-start", "@3xl:grid-cols-2" => @upcoming_bills) do %>
-          <%= render "pages/dashboard/month_plan/upcoming_bills", occurrences: @upcoming_bills if @upcoming_bills %>
-          <%= render "pages/dashboard/month_plan/recent_entries", entries: @recent_entries %>
-        <% end %>
-      </div>
-    </div>
-
-    <%= render "layouts/shared/accounts_panel", inline: true do %>
-      <%= render "net_worths/card", balance_sheet: @balance_sheet %>
-      <%= render "pages/dashboard/month_plan/ring", plan: @month_plan, balance_sheet: @balance_sheet %>
-    <% end %>
-  </div>
-<% end %>
-
+<%# The analysis widgets. With the month plan they run in the left column, so
+    they take the room beside the accounts column instead of starting below it. %>
+<% analysis = capture do %>
 <%= turbo_frame_tag "dashboard_sections", target: "_top" do %>
   <%= render "shared/exchange_rate_notes", family: Current.family, classes: "mb-4" %>
 
@@ -324,4 +292,46 @@
     </section>
   <% end %>
   </div>
+<% end %>
+<% end %>
+
+<% if @month_plan %>
+  <% content_for :inline_accounts_panel, "true" %>
+
+  <% if @plan_switch_options.size > 1 %>
+    <div class="mb-4">
+      <%= render "budgets/owner_switcher",
+            switch_options: @plan_switch_options,
+            switch_path: ->(owner_param) { root_path(@dashboard_view_params.merge(owner: owner_param)) } %>
+    </div>
+  <% end %>
+
+  <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-0">
+    <div class="contents lg:flex lg:flex-col lg:gap-4 lg:flex-1 lg:min-w-0">
+      <% if @plan_budget.initialized? %>
+        <%= render "pages/dashboard/month_plan/summary", plan: @month_plan %>
+        <%= render "pages/dashboard/month_plan/plan", plan: @month_plan, editable: @plan_editable %>
+      <% else %>
+        <%= render "pages/dashboard/month_plan/empty", budget: @plan_budget, source_budget: @plan_source_budget, editable: @plan_editable %>
+      <% end %>
+
+      <div class="order-7 @container">
+        <%= tag.div class: class_names("grid gap-3 lg:gap-4 items-start", "@3xl:grid-cols-2" => @upcoming_bills) do %>
+          <%= render "pages/dashboard/month_plan/upcoming_bills", occurrences: @upcoming_bills if @upcoming_bills %>
+          <%= render "pages/dashboard/month_plan/recent_entries", entries: @recent_entries %>
+        <% end %>
+      </div>
+
+      <div class="order-8 min-w-0 mt-5 lg:mt-4">
+        <%= analysis %>
+      </div>
+    </div>
+
+    <%= render "layouts/shared/accounts_panel", inline: true do %>
+      <%= render "net_worths/card", balance_sheet: @balance_sheet %>
+      <%= render "pages/dashboard/month_plan/ring", plan: @month_plan, balance_sheet: @balance_sheet %>
+    <% end %>
+  </div>
+<% else %>
+  <%= analysis %>
 <% end %>
