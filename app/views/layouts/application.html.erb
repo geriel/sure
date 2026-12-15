@@ -56,7 +56,7 @@ end %>
     <%# MOBILE - Top nav %>
     <nav class="lg:hidden flex justify-between items-center p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
       <%= link_to home_path, class: "rounded-lg focus-ring", aria: { label: product_name } do %>
-        <%= image_tag "logomark-color.svg", class: "w-9 h-9", alt: "" %>
+        <%= render "shared/brand_logo", css: "w-9 h-9" %>
       <% end %>
 
       <div class="flex items-center gap-1">

@@ -1,7 +1,8 @@
-const CACHE_VERSION = 'v1';
+const CACHE_VERSION = 'v2';
 const OFFLINE_ASSETS = [
   '/offline.html',
-  '/logo-offline.svg'
+  '/peleca-offline.png',
+  '/peleca-offline-white.png'
 ];
 
 // Install event - cache the offline page and assets

@@ -1,0 +1,6 @@
+<%# locals: (css: "", kind: :mark, alt: "") %>
+<%# Peleca logo: the dark artwork on the light theme, the white one on the dark
+    theme. kind: :mark is the P alone; :lockup adds "Peleca" and the tagline. %>
+<% light, dark = kind == :lockup ? %w[peleca-logo.png peleca-logo-white.png] : %w[peleca-mark.png peleca-mark-white.png] %>
+<%= image_tag light, class: class_names(css, "theme-dark:hidden"), alt: alt %>
+<%= image_tag dark, class: class_names(css, "hidden theme-dark:block"), alt: alt %>
