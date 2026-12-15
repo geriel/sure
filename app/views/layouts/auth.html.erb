@@ -4,7 +4,7 @@
       <div class="grow flex flex-col justify-center">
         <div class="sm:mx-auto sm:w-full sm:max-w-md">
           <div class="flex justify-center mt-2 md:mb-6">
-            <%= render "shared/brand_logo", css: "w-16 h-16 mb-6", alt: product_name %>
+            <%= render "shared/brand_logo", kind: :wordmark, css: "h-14 w-auto mb-6", alt: product_name %>
           </div>
           <div class="space-y-2">
             <% if controller_name.in?(%w[sessions registrations]) && action_name.in?(%w[new create]) %>

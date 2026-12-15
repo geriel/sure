@@ -56,7 +56,7 @@ end %>
     <%# MOBILE - Top nav %>
     <nav class="lg:hidden flex justify-between items-center p-3 pt-[calc(env(safe-area-inset-top)+0.75rem)]">
       <%= link_to home_path, class: "flex items-center gap-2 rounded-lg focus-ring", aria: { label: product_name } do %>
-        <%= render "shared/brand_logo", css: "w-10 h-10" %>
+        <%= render "shared/brand_logo", kind: :wordmark, css: "h-10 w-auto" %>
       <% end %>
 
       <div class="flex items-center gap-1">
