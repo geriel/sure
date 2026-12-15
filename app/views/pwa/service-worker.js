@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v3';
 const OFFLINE_ASSETS = [
   '/offline.html',
   '/peleca-offline.png',

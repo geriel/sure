@@ -8,9 +8,9 @@
       hidden: hidden do %>
   <div class="flex flex-col xl:flex-row items-center justify-between gap-1 xl:pl-3 mb-2">
     <%= link_to home_path, class: "flex items-center gap-2 rounded-lg focus-ring", aria: { label: product_name } do %>
-      <%= render "shared/brand_logo", css: "w-9 h-9" %>
-      <%# The name sits next to the mark when the menu is labelled (xl); the icon rail shows the mark alone. %>
-      <span class="hidden xl:inline text-[40px] leading-none font-bold tracking-tight text-primary" aria-hidden="true"><%= product_name %></span>
+      <%# The labelled menu (xl) shows the whole logo; the icon rail shows the P alone. %>
+      <span class="xl:hidden"><%= render "shared/brand_logo", css: "w-9 h-9" %></span>
+      <span class="hidden xl:block"><%= render "shared/brand_logo", kind: :wordmark, css: "h-11 w-auto" %></span>
     <% end %>
     <%= icon("panel-left-close",
           as_button: true,
