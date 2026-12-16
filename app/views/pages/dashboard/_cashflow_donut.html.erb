@@ -85,7 +85,7 @@
       data-donut-chart-account-ids-value="<%= (drilldown_account_ids || []).to_json %>"
       data-donut-chart-statuses-value="<%= drilldown_statuses.to_json %>">
       <!-- Donut Chart: outer ring inflows, inner ring outflows -->
-      <div class="w-full @2xl:w-1/3 max-w-75 px-4">
+      <div class="w-full @2xl:w-75 @2xl:shrink-0 max-w-75 px-4">
         <div class="h-75 relative">
           <div data-donut-chart-target="chartContainer" class="absolute inset-0 pointer-events-none"></div>
 
@@ -132,7 +132,7 @@
       </div>
 
       <!-- Inflow and outflow lists -->
-      <div class="w-full @2xl:w-2/3 bg-container-inset rounded-xl p-1 space-y-1 overflow-x-auto">
+      <div class="w-full @2xl:flex-1 @2xl:min-w-0 bg-container-inset rounded-xl p-1 space-y-1 overflow-x-auto">
         <% groups.each do |group| %>
           <div class="px-4 py-2 flex items-center uppercase text-xs font-medium text-secondary">
             <div class="w-16 @2xl:w-40">

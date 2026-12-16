@@ -306,8 +306,13 @@
     </div>
   <% end %>
 
-  <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:gap-0">
-    <div class="contents lg:flex lg:flex-col lg:gap-4 lg:flex-1 lg:min-w-0">
+  <%# From xl the accounts column spans both rows, so the analysis widgets start
+      right below the plan, beside the accounts. Narrower than that the left
+      column is too tight for the charts, and they take the full width below.
+      The open accounts column (w-full) keeps its set width: an auto track
+      would otherwise shrink it to its content. %>
+  <div class="flex flex-col gap-3 lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start lg:gap-0 lg:[&>aside.w-full]:w-[var(--left-sidebar-width,364px)] xl:[&>aside]:row-span-2">
+    <div class="contents lg:flex lg:flex-col lg:gap-4 lg:min-w-0 lg:col-start-1 lg:row-start-1">
       <% if @plan_budget.initialized? %>
         <%= render "pages/dashboard/month_plan/summary", plan: @month_plan %>
         <%= render "pages/dashboard/month_plan/plan", plan: @month_plan, editable: @plan_editable %>
@@ -321,16 +326,16 @@
           <%= render "pages/dashboard/month_plan/recent_entries", entries: @recent_entries %>
         <% end %>
       </div>
-
-      <div class="order-8 min-w-0 mt-5 lg:mt-4">
-        <%= analysis %>
-      </div>
     </div>
 
     <%= render "layouts/shared/accounts_panel", inline: true do %>
       <%= render "net_worths/card", balance_sheet: @balance_sheet %>
       <%= render "pages/dashboard/month_plan/ring", plan: @month_plan, balance_sheet: @balance_sheet %>
     <% end %>
+
+    <div class="order-8 min-w-0 mt-5 lg:mt-4 lg:row-start-2 lg:col-span-2 xl:col-span-1 xl:col-start-1">
+      <%= analysis %>
+    </div>
   </div>
 <% else %>
   <%= analysis %>
