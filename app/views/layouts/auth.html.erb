@@ -1,34 +1,42 @@
 <%= render "layouts/shared/htmldoc" do %>
-  <div class="flex flex-col h-full overflow-y-auto">
-    <div class="flex flex-col min-h-full px-6 py-12 bg-surface">
-      <div class="grow flex flex-col justify-center">
-        <div class="sm:mx-auto sm:w-full sm:max-w-md">
-          <div class="flex justify-center mt-2 md:mb-6">
-            <%= render "shared/brand_logo", kind: :wordmark, css: "h-14 w-auto mb-6", alt: product_name %>
-          </div>
-          <div class="space-y-2">
-            <% if controller_name.in?(%w[sessions registrations]) && action_name.in?(%w[new create]) %>
-              <%# Determine the active tab from the controller, not current_page?:
-                  a failed POST re-renders :new from #create, where the request
-                  path is the form target (not /sessions/new), so current_page?
-                  would mis-highlight the switch. %>
-              <% on_sign_in = controller_name == "sessions" %>
-              <div class="space-y-3 w-full my-4">
-                <%= render DS::SegmentedControl.new(full_width: true) do |sc| %>
-                  <% sc.with_segment(t("layouts.auth.sign_in"), href: new_session_path, active: on_sign_in) %>
-                  <% sc.with_segment(t("layouts.auth.sign_up"), href: new_registration_path, active: !on_sign_in) %>
-                <% end %>
-              </div>
-            <% end %>
-          </div>
-        </div>
+  <div class="relative flex flex-col h-full overflow-y-auto bg-surface">
+    <%= render "layouts/shared/coin_horizon" %>
 
-        <div class="mt-0 md:mt-8 sm:mx-auto sm:w-full sm:max-w-lg">
-          <%= yield %>
-        </div>
+    <div class="relative z-10 flex flex-col items-center min-h-full px-4 pt-10 sm:pt-12">
+      <div class="flex flex-col items-center gap-1.5 mb-6 sm:mb-7">
+        <%= render "shared/brand_logo", kind: :wordmark, css: "h-12 sm:h-14 w-auto", alt: product_name %>
+        <p class="text-sm font-semibold text-secondary"><%= t("layouts.auth.tagline") %></p>
       </div>
 
-      <%= render "layouts/shared/footer" %>
+      <main class="w-full max-w-md bg-container rounded-3xl shadow-border-md p-6 sm:p-8">
+        <% if controller_name.in?(%w[sessions registrations]) && action_name.in?(%w[new create]) %>
+          <%# Determine the active tab from the controller, not current_page?:
+              a failed POST re-renders :new from #create, where the request
+              path is the form target (not /sessions/new), so current_page?
+              would mis-highlight the switch. %>
+          <% on_sign_in = controller_name == "sessions" %>
+          <div class="mb-6">
+            <%= render DS::SegmentedControl.new(full_width: true) do |sc| %>
+              <% sc.with_segment(t("layouts.auth.sign_in"), href: new_session_path, active: on_sign_in) %>
+              <% sc.with_segment(t("layouts.auth.sign_up"), href: new_registration_path, active: !on_sign_in) %>
+            <% end %>
+          </div>
+        <% elsif content_for?(:header_title) %>
+          <div class="mb-6 space-y-1">
+            <h1 class="text-2xl font-extrabold tracking-tight text-primary"><%= yield :header_title %></h1>
+            <% if content_for?(:header_description) %>
+              <p class="text-sm text-secondary"><%= yield :header_description %></p>
+            <% end %>
+          </div>
+        <% end %>
+
+        <%= yield %>
+      </main>
+
+      <%# Over the coin stacks on short screens, so it keeps a backdrop to stay legible. %>
+      <div class="mt-2 mb-4 rounded-2xl bg-surface/85">
+        <%= render "layouts/shared/footer" %>
+      </div>
     </div>
   </div>
 <% end %>

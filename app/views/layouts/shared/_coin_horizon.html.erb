@@ -1,0 +1,27 @@
+<%# Backdrop of the sign-in pages: one stack of coins per month, the current
+    month in the brand colour. The heights are fixed artwork, not anyone's data.
+    Sizes are in em, and the font size follows the viewport width, so the stacks
+    keep their proportions from a phone to a wide screen. %>
+<% heights = [ 4, 6, 5, 7, 9, 7, 10, 12, 10, 13, 15, 17 ] %>
+<% current_month = Date.current.month - 1 %>
+<div class="fixed inset-x-0 bottom-0 h-[18vh] sm:h-[30vh] grid grid-cols-12 items-end gap-1 sm:gap-[1.4vw] px-2 sm:px-[3vw] overflow-hidden pointer-events-none border-b-2 border-brand/20 text-[min(1.5vw,20px)]"
+     aria-hidden="true"
+     data-controller="coin-horizon">
+  <% heights.each_with_index do |height, month| %>
+    <% now = month == current_month %>
+    <% count = month > current_month ? 2 : height %>
+    <div class="flex flex-col items-center">
+      <% count.times do |position| %>
+        <%# Each coin paints over the one below it, hiding that coin's face,
+            so only the edges show down the stack. %>
+        <div style="z-index: <%= count - position %>"
+             class="<%= class_names(
+               "relative w-[4.6em] max-w-full aspect-[100/28] rounded-[50%] -mt-[0.5em] first:mt-0",
+               "first:after:absolute first:after:inset-x-[18%] first:after:inset-y-[20%] first:after:rounded-[50%] first:after:border",
+               now ? "bg-brand shadow-[0_0.3em_0_color-mix(in_oklab,var(--color-brand)_65%,var(--color-black))] first:after:border-on-brand/40" :
+                     "bg-brand-soft shadow-[0_0.3em_0_color-mix(in_oklab,var(--color-brand)_25%,var(--color-brand-soft))] first:after:border-brand/20"
+             ) %>"></div>
+      <% end %>
+    </div>
+  <% end %>
+</div>

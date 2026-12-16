@@ -41,6 +41,7 @@ en:
       no_account: New to %{product_name}?
       sign_in: Sign in
       sign_up: Create account
+      tagline: Personal Finance
     shared:
       footer:
         privacy_policy: Privacy Policy

@@ -41,6 +41,7 @@ pt-BR:
       no_account: Novo no %{product_name}?
       sign_in: Entrar
       sign_up: Criar conta
+      tagline: Finanças Pessoais
     auth.sign_up:
       existing_account: Já tem uma conta?
       no_account: Novo no %{product_name}?
