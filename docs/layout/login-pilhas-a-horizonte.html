@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar | Peleca (pilhas A: horizonte)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #0D459D;
+    --azul-borda: #082F6B;
+    --tinta: #0B1F44;
+    --ciano: #01B7E2;
+    --ciano-borda: #0089AC;
+    --ciano-face: #5AD3EF;
+    --nevoa: #E2F2FD;
+    --fundo: #EDF5FD;
+    --moeda: #C6DBF3;
+    --moeda-borda: #A3C0E4;
+    --moeda-face: #DCEAF9;
+    --cinza: #5A6A82;
+    --linha: #CFDCEC;
+    --papel: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  html, body { min-height: 100%; margin: 0; }
+  body { font-family: Figtree, system-ui, sans-serif; color: var(--tinta); background: var(--fundo); -webkit-font-smoothing: antialiased; }
+
+  .page { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 48px 20px 48px; overflow: hidden; }
+
+  /* The year as a skyline of coin stacks, behind the login. */
+  .horizon { position: fixed; left: 0; right: 0; bottom: 0; height: 34vh; display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: 1.4vw; padding: 0 3vw; border-bottom: 3px solid var(--moeda-borda); }
+  .stack { display: flex; flex-direction: column-reverse; align-items: center; }
+  .coin { width: 78%; max-width: 110px; aspect-ratio: 100 / 28; border-radius: 50%; background: var(--moeda); box-shadow: 0 6px 0 var(--moeda-borda); margin-top: -8px; }
+  .stack .coin:last-child { margin-top: 0; }
+  .stack .coin:last-child { background: radial-gradient(closest-side, var(--moeda-face) 60%, var(--moeda) 62% 74%, var(--moeda-face) 76%); }
+  .stack.now .coin { background: var(--ciano); box-shadow: 0 6px 0 var(--ciano-borda); }
+  .stack.now .coin:last-child { background: radial-gradient(closest-side, var(--ciano-face) 60%, var(--ciano) 62% 74%, var(--ciano-face) 76%); }
+  .animate .coin { animation: drop .45s cubic-bezier(.3,1.5,.5,1) both; }
+  @keyframes drop { from { transform: translateY(-70px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .animate .coin { animation: none; } }
+
+  .brand { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; margin-bottom: 28px; }
+  .brand img { height: 54px; width: auto; display: block; }
+  .brand span { font-size: 15px; font-weight: 600; color: var(--cinza); letter-spacing: .01em; }
+
+  .card { position: relative; width: 100%; max-width: 420px; background: var(--papel); border-radius: 28px; padding: 32px; box-shadow: 0 1px 0 var(--linha), 0 24px 48px -24px rgba(11,31,68,.25); }
+  h1 { font-size: 24px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; margin: 0 0 6px; }
+  .lead { margin: 0 0 24px; color: var(--cinza); font-size: 15px; line-height: 1.5; }
+
+  form { display: grid; gap: 16px; }
+  .field label { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 600; margin-bottom: 7px; }
+  .field label a { font-weight: 600; font-size: 13px; color: var(--azul); text-decoration: none; }
+  .field label a:hover { text-decoration: underline; }
+  .control { position: relative; }
+  input { width: 100%; font: 500 16px Figtree, sans-serif; color: var(--tinta); background: var(--papel); border: 1.5px solid var(--linha); border-radius: 999px; padding: 13px 20px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  input::placeholder { color: #93A3B8; }
+  input:focus { border-color: var(--azul); box-shadow: 0 0 0 4px rgba(13,69,157,.12); }
+  .reveal { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: none; padding: 6px; border-radius: 999px; color: var(--cinza); cursor: pointer; display: grid; place-items: center; }
+  .reveal:hover { color: var(--tinta); background: var(--nevoa); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; border-radius: 999px; font: 700 16px Figtree, sans-serif; padding: 14px 18px; cursor: pointer; transition: background .15s, transform .1s, box-shadow .1s; }
+  .btn-primary { border: 0; background: var(--azul); color: #fff; margin-top: 6px; box-shadow: 0 4px 0 var(--azul-borda); }
+  .btn-primary:hover { background: #0B3C89; }
+  .btn-primary:active { box-shadow: 0 2px 0 var(--azul-borda); transform: translateY(2px); }
+  .btn-outline { border: 1.5px solid var(--linha); background: var(--papel); color: var(--tinta); }
+  .btn-outline:hover { border-color: var(--azul); }
+  .or { display: flex; align-items: center; gap: 12px; color: var(--cinza); font-size: 13px; margin: 20px 0; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
+
+  :focus-visible { outline: 3px solid var(--ciano); outline-offset: 2px; }
+  input:focus-visible { outline: none; }
+
+
+
+  @media (max-width: 600px) {
+    .page { padding: 32px 16px 32px; }
+    .horizon { height: 20vh; gap: 4px; padding: 0 8px; }
+    .coin { margin-top: -5px; box-shadow: 0 3px 0 var(--moeda-borda); }
+    .stack.now .coin { box-shadow: 0 3px 0 var(--ciano-borda); }
+    .card { padding: 24px 20px; border-radius: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="page animate">
+  <div class="horizon" id="horizon" aria-hidden="true"></div>
+
+  <div class="brand">
+    <img src="../../app/assets/images/peleca-wordmark.png" alt="Peleca">
+    <span>Finanças Pessoais</span>
+  </div>
+
+  <main class="card">
+    <h1>Entrar</h1>
+    <p class="lead">Use o e-mail e a senha da sua conta.</p>
+
+    <form onsubmit="event.preventDefault()">
+      <div class="field">
+        <label for="email">E-mail</label>
+        <input id="email" type="email" autocomplete="username" placeholder="voce@exemplo.com" required>
+      </div>
+      <div class="field">
+        <label for="senha">Senha <a href="#">Esqueci minha senha</a></label>
+        <div class="control">
+          <input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+          <button class="reveal" type="button" aria-label="Mostrar senha" onclick="toggleSenha(this)">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </button>
+        </div>
+      </div>
+      <button class="btn btn-primary" type="submit">Entrar</button>
+    </form>
+
+    <div class="or">ou</div>
+
+    <button class="btn btn-outline" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+      Entrar com chave de acesso
+    </button>
+
+  </main>
+
+</div>
+
+<script>
+  function toggleSenha(btn) {
+    const input = document.getElementById("senha");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.setAttribute("aria-label", show ? "Esconder senha" : "Mostrar senha");
+  }
+
+  // Coins left over each month, as an example. Today's month is the cyan stack.
+  const coins = [6, 9, 8, 11, 14, 10, 16, 18, 15, 20, 22, 25];
+  const agora = new Date().getMonth();
+  const horizon = document.getElementById("horizon");
+  coins.forEach((n, i) => {
+    const s = document.createElement("div");
+    s.className = "stack" + (i === agora ? " now" : "");
+    const count = i > agora ? Math.max(2, Math.round(n / 4)) : n;
+    for (let j = 0; j < count; j++) {
+      const c = document.createElement("div");
+      c.className = "coin";
+      c.style.animationDelay = (i * 50 + j * 30) + "ms";
+      s.appendChild(c);
+    }
+    horizon.appendChild(s);
+  });
+</script>
+</body>
+</html>

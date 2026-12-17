@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Propostas de layout | Sure</title>
+<style>
+  :root { --ink: #1A1F29; --ink-2: #5A6272; --line: #E1E4EA; --ease-out: cubic-bezier(0.23, 1, 0.32, 1); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #F5F6F8; color: var(--ink); font: 400 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 64px 24px 96px; }
+  h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: -0.02em; }
+  .lead { margin: 0 0 40px; color: var(--ink-2); max-width: 60ch; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+  a.opt {
+    display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 20px; align-items: start;
+    padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px var(--line);
+    color: inherit; text-decoration: none;
+    transition: box-shadow 150ms ease, transform 160ms var(--ease-out);
+  }
+  a.opt:active { transform: scale(0.98); }
+  @media (hover: hover) and (pointer: fine) { a.opt:hover { box-shadow: 0 0 0 1px #B8BFCC; } }
+  a.opt:focus-visible { outline: 2px solid #2546D0; outline-offset: 2px; }
+  .sw { width: 64px; height: 64px; border-radius: 14px; }
+  h2 { margin: 0 0 4px; font-size: 19px; letter-spacing: -0.01em; }
+  p { margin: 0; color: var(--ink-2); }
+  .tags { margin-top: 10px; font-size: 14px; }
+  footer { margin-top: 40px; font-size: 14px; color: var(--ink-2); }
+  @media (prefers-reduced-motion: reduce) { a.opt:active { transform: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Propostas para a tela inicial do Sure</h1>
+  <p class="lead">Protótipos estáticos com dados fictícios. Todas mostram a mesma família no mesmo dia, 11 de dezembro, para a comparação ser justa. Todas têm modo privacidade (o ícone de olho), versão para celular e movimento reduzido quando o sistema pede.</p>
+
+  <ol>
+    <li>
+      <a class="opt" href="escolhida-planejamento-com-anel.html">
+        <span class="sw" style="background: linear-gradient(135deg, #4C3A8C 55%, #1F9A8A 55%)"></span>
+        <div>
+          <h2>Escolhida: Planejamento com anel</h2>
+          <p>A opção 8 com o anel da opção 9. O anel acompanha o mês e as metas da tabela, e a categoria escolhida nele também acende na tabela.</p>
+          <p class="tags">Para clicar: as categorias do anel, Despesas, Receitas e Patrimônio, o lápis das metas, as setas do mês.</p>
+        </div>
+      </a>
+    </li>
+  </ol>
+
+  <h1 style="font-size:24px;margin:48px 0 16px">Opções anteriores</h1>
+  <ol>
+    <li>
+      <a class="opt" href="opcao-5-cedula-painel.html">
+        <span class="sw" style="background: linear-gradient(90deg, #ECEFE9 35%, #1D3552 35%)"></span>
+        <div>
+          <h2>5. Cédula com painel de contas</h2>
+          <p>A base das demais: trilho de ícones, painel de contas à esquerda e conteúdo ao centro, com o patrimônio numa cédula azul-marinho.</p>
+          <p class="tags">Para clicar: 1M, 3M, 1A e Tudo; Todas, Ativos e Dívidas; os grupos do painel.</p>
+        </div>
+      </a>
+    </li>
+  </ol>
+
+  <h1 style="font-size:24px;margin:48px 0 8px">Opção 5 com as formas do Mobills</h1>
+  <p class="lead" style="margin-bottom:24px">Mesma estrutura, agora em cartões arredondados, botões em pílula e ícones redondos coloridos. Cada uma usa a cor de uma nota do Real.</p>
+  <ol>
+    <li>
+      <a class="opt" href="opcao-7-cedula-redonda.html">
+        <span class="sw" style="background: linear-gradient(135deg, #1D3552 55%, #E4EAF1 55%)"></span>
+        <div>
+          <h2>7. Cédula redonda</h2>
+          <p>A mais próxima da opção 5. A cédula azul continua no topo e ganha embaixo os quatro cartões de resumo, a rosca de despesas por categoria e o balanço dos últimos seis meses.</p>
+          <p class="tags">Para clicar: as categorias da rosca, os meses do balanço, o gráfico do patrimônio (passe o mouse), o botão de adicionar.</p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="opt" href="opcao-8-planejamento.html">
+        <span class="sw" style="background: linear-gradient(135deg, #4C3A8C 55%, #F0B23E 55%)"></span>
+        <div>
+          <h2>8. Planejamento</h2>
+          <p>O orçamento do mês no centro, com gasto, meta e quanto resta por categoria. A linha de hoje atravessa todas as barras e mostra quem está gastando mais rápido que o mês. Patrimônio e contas ficam à direita.</p>
+          <p class="tags">Para clicar: o lápis para mudar uma meta (Enter salva e tudo é recalculado), as setas para trocar de mês.</p>
+        </div>
+      </a>
+    </li>
+    <li>
+      <a class="opt" href="opcao-9-anel.html">
+        <span class="sw" style="background: linear-gradient(135deg, #124B4F 55%, #F5C644 55%)"></span>
+        <div>
+          <h2>9. Anel</h2>
+          <p>O painel de contas vira a própria cédula, em verde-petróleo. No centro, um anel grande alterna entre despesas, receitas e patrimônio. Ao lado ficam a fatura do cartão e, abaixo, os próximos 14 dias.</p>
+          <p class="tags">Para clicar: as três visões do anel, os dias com vencimento, Anteriores e Agendar pagamento no cartão.</p>
+        </div>
+      </a>
+    </li>
+  </ol>
+
+  <footer>Os efeitos seguem as regras de animação de emilkowalski/skills: curvas de saída rápidas, saída mais curta que a entrada e nada de animação repetitiva. As curvas do patrimônio são simuladas. As fontes vêm do Google Fonts e precisam de internet.</footer>
+</main>
+</body>
+</html>

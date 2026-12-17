@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar | Peleca (opção 3: pilhas)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #0D459D;
+    --azul-borda: #082F6B;
+    --azul-face: #2E67C2;
+    --tinta: #0B1F44;
+    --ciano: #01B7E2;
+    --ciano-borda: #0089AC;
+    --ciano-face: #5AD3EF;
+    --nevoa: #E2F2FD;
+    --fundo: #EDF5FD;
+    --cinza: #5A6A82;
+    --linha: #CFDCEC;
+    --papel: #FFFFFF;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: Figtree, system-ui, sans-serif; color: var(--tinta); background: var(--papel); -webkit-font-smoothing: antialiased; }
+
+  .page { display: grid; grid-template-columns: minmax(400px, 520px) minmax(0, 1fr); min-height: 100%; }
+
+  /* Form column. */
+  .side { display: flex; flex-direction: column; padding: 48px clamp(28px, 4vw, 64px) 32px; background: var(--papel); }
+  .side-inner { margin: auto 0; width: 100%; max-width: 380px; }
+
+  .brand { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 6px; margin-bottom: 52px; }
+  .brand img { height: 50px; width: auto; display: block; }
+  .brand span { font-size: 15px; font-weight: 600; color: var(--cinza); padding-left: 3px; letter-spacing: .01em; }
+
+  h1 { font-size: 26px; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; margin: 0 0 6px; }
+  .lead { margin: 0 0 28px; color: var(--cinza); font-size: 15px; line-height: 1.5; }
+
+  form { display: grid; gap: 18px; }
+  .field label { display: flex; justify-content: space-between; align-items: baseline; font-size: 14px; font-weight: 600; margin-bottom: 7px; }
+  .field label a { font-weight: 600; font-size: 13px; color: var(--azul); text-decoration: none; }
+  .field label a:hover { text-decoration: underline; }
+  .control { position: relative; }
+  input { width: 100%; font: 500 16px Figtree, sans-serif; color: var(--tinta); background: var(--papel); border: 1.5px solid var(--linha); border-radius: 999px; padding: 13px 20px; outline: none; transition: border-color .15s, box-shadow .15s; }
+  input::placeholder { color: #93A3B8; }
+  input:focus { border-color: var(--azul); box-shadow: 0 0 0 4px rgba(13,69,157,.12); }
+  .reveal { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); border: 0; background: none; padding: 6px; border-radius: 999px; color: var(--cinza); cursor: pointer; display: grid; place-items: center; }
+  .reveal:hover { color: var(--tinta); background: var(--nevoa); }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; border-radius: 999px; font: 700 16px Figtree, sans-serif; padding: 14px 18px; cursor: pointer; transition: background .15s, transform .1s; }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { border: 0; background: var(--azul); color: #fff; margin-top: 6px; box-shadow: 0 4px 0 var(--azul-borda); }
+  .btn-primary:hover { background: #0B3C89; }
+  .btn-primary:active { box-shadow: 0 2px 0 var(--azul-borda); transform: translateY(2px); }
+  .btn-outline { border: 1.5px solid var(--linha); background: var(--papel); color: var(--tinta); }
+  .btn-outline:hover { border-color: var(--azul); }
+  .or { display: flex; align-items: center; gap: 12px; color: var(--cinza); font-size: 13px; margin: 22px 0; }
+  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--linha); }
+
+  :focus-visible { outline: 3px solid var(--ciano); outline-offset: 2px; }
+  input:focus-visible { outline: none; }
+
+  footer { font-size: 13px; color: var(--cinza); margin-top: 40px; }
+
+  /* Scene: one stack of coins per month, today's month in cyan. */
+  .scene { position: relative; background: var(--fundo); overflow: hidden; display: flex; flex-direction: column; padding: 64px clamp(32px, 5vw, 80px) 56px; }
+  .scene h2 { margin: 0; font-size: clamp(40px, 5.2vw, 76px); line-height: .98; font-weight: 900; letter-spacing: -.035em; color: var(--azul); }
+  .scene p { margin: 18px 0 0; font-size: 17px; line-height: 1.5; color: var(--cinza); max-width: 30ch; }
+
+  .chart { margin-top: auto; position: relative; }
+  .stacks { display: grid; grid-template-columns: repeat(12, 1fr); align-items: end; gap: clamp(4px, 1vw, 14px); height: 340px; border-bottom: 2px solid var(--azul); padding-bottom: 2px; }
+  .stack { display: flex; flex-direction: column-reverse; align-items: center; }
+  .coin { width: min(100%, 58px); aspect-ratio: 58 / 18; border-radius: 50%; background: var(--azul); box-shadow: 0 5px 0 var(--azul-borda); margin-top: -6px; position: relative; }
+  .stack .coin:last-child { margin-top: 0; }
+  .stack .coin:last-child { background: radial-gradient(closest-side, var(--azul-face) 62%, var(--azul) 64% 74%, var(--azul-face) 76%); }
+  .stack.now .coin { background: var(--ciano); box-shadow: 0 5px 0 var(--ciano-borda); }
+  .stack.now .coin:last-child { background: radial-gradient(closest-side, var(--ciano-face) 62%, var(--ciano) 64% 74%, var(--ciano-face) 76%); }
+  .stack.future .coin { background: transparent; box-shadow: none; border: 1.5px dashed #9FB6D3; }
+
+  .animate .coin { animation: drop .45s cubic-bezier(.3,1.5,.5,1) both; }
+  @keyframes drop { from { transform: translateY(-60px); opacity: 0; } to { transform: none; opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .animate .coin { animation: none; } }
+
+  .months { display: grid; grid-template-columns: repeat(12, 1fr); gap: clamp(4px, 1vw, 14px); margin-top: 10px; font-size: 13px; font-weight: 600; color: var(--cinza); text-align: center; }
+  .months .now { color: var(--azul); }
+
+  .tag { position: absolute; transform: translate(-50%, -100%); background: var(--papel); border: 1.5px solid var(--azul); border-radius: 12px; padding: 8px 12px; font-size: 14px; line-height: 1.3; white-space: nowrap; box-shadow: 0 4px 0 var(--azul); }
+  .tag strong { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+  .tag::after { content: ""; position: absolute; left: var(--arrow, 50%); bottom: -8px; width: 12px; height: 12px; background: var(--papel); border-right: 1.5px solid var(--azul); border-bottom: 1.5px solid var(--azul); transform: translateX(-50%) rotate(45deg); }
+  .animate .tag { animation: pop .4s ease-out 1.3s both; }
+  @keyframes pop { from { opacity: 0; transform: translate(-50%, -80%); } }
+  @media (prefers-reduced-motion: reduce) { .animate .tag { animation: none; } }
+
+  @media (max-width: 960px) {
+    .page { grid-template-columns: 1fr; }
+    .scene { order: -1; padding: 28px 20px 18px; }
+    .scene h2 { font-size: 34px; }
+    .scene h2 br { display: none; }
+    .scene p, .tag { display: none; }
+    .stacks { height: 150px; margin-top: 18px; }
+    .coin { margin-top: -4px; box-shadow: 0 3px 0 var(--azul-borda); }
+    .stack.now .coin { box-shadow: 0 3px 0 var(--ciano-borda); }
+    .months { font-size: 11px; }
+    .side { padding-top: 32px; }
+    .brand { margin-bottom: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="page animate">
+  <main class="side">
+    <div class="side-inner">
+      <div class="brand">
+        <img src="../../app/assets/images/peleca-wordmark.png" alt="Peleca">
+        <span>Finanças Pessoais</span>
+      </div>
+
+      <h1>Entrar</h1>
+      <p class="lead">Use o e-mail e a senha da sua conta.</p>
+
+      <form onsubmit="event.preventDefault()">
+        <div class="field">
+          <label for="email">E-mail</label>
+          <input id="email" type="email" autocomplete="username" placeholder="voce@exemplo.com" required>
+        </div>
+        <div class="field">
+          <label for="senha">Senha <a href="#">Esqueci minha senha</a></label>
+          <div class="control">
+            <input id="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+            <button class="reveal" type="button" aria-label="Mostrar senha" onclick="toggleSenha(this)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn btn-primary" type="submit">Entrar</button>
+      </form>
+
+      <div class="or">ou</div>
+
+      <button class="btn btn-outline" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>
+        Entrar com chave de acesso
+      </button>
+    </div>
+    <footer>© 2026 Peleca</footer>
+  </main>
+
+  <section class="scene" aria-hidden="true">
+    <h2>De grão <br>em grão.</h2>
+    <p>Veja quanto sobra em cada mês e onde dá para guardar mais.</p>
+
+    <div class="chart">
+      <div class="stacks" id="stacks"></div>
+      <div class="months" id="months"></div>
+      <div class="tag" id="tag"><span id="tag-mes"></span><strong>R$ 5.397 guardados</strong></div>
+    </div>
+  </section>
+</div>
+
+<script>
+  function toggleSenha(btn) {
+    const input = document.getElementById("senha");
+    const show = input.type === "password";
+    input.type = show ? "text" : "password";
+    btn.setAttribute("aria-label", show ? "Esconder senha" : "Mostrar senha");
+  }
+
+  // Coins saved per month, as an example. Months after today stay as an outline.
+  const coins = [5, 8, 7, 9, 12, 8, 13, 15, 12, 16, 18, 21];
+  const nomes = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+  const agora = new Date().getMonth();
+  const stacks = document.getElementById("stacks");
+  const months = document.getElementById("months");
+
+  coins.forEach((n, i) => {
+    const s = document.createElement("div");
+    s.className = "stack" + (i === agora ? " now" : "") + (i > agora ? " future" : "");
+    const count = i > agora ? 2 : n;
+    for (let j = 0; j < count; j++) {
+      const c = document.createElement("div");
+      c.className = "coin";
+      c.style.animationDelay = (i * 55 + j * 38) + "ms";
+      s.appendChild(c);
+    }
+    stacks.appendChild(s);
+    const m = document.createElement("span");
+    m.textContent = nomes[i];
+    if (i === agora) m.className = "now";
+    months.appendChild(m);
+  });
+
+  // The label sits over today's stack.
+  function placeTag() {
+    const now = stacks.children[agora];
+    // Offsets, not bounding boxes: the coins are still mid-animation here.
+    const top = now.lastElementChild;
+    const chart = document.querySelector(".chart");
+    const tag = document.getElementById("tag");
+    const center = top.offsetLeft + top.offsetWidth / 2;
+    const half = tag.offsetWidth / 2;
+    const left = Math.max(half, Math.min(center, chart.clientWidth - half));
+    tag.style.left = left + "px";
+    tag.style.setProperty("--arrow", (center - left + half) + "px");
+    tag.style.top = (top.offsetTop - 18) + "px";
+  }
+  document.getElementById("tag-mes").textContent =
+    new Date().toLocaleDateString("pt-BR", { month: "long" }).replace(/^./, (c) => c.toUpperCase());
+  placeTag();
+  addEventListener("resize", placeTag);
+</script>
+</body>
+</html>
