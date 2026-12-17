@@ -1,8 +1,10 @@
+<%# locals: (credit: true) %>
 <% privacy_link = legal_page_url(:privacy) %>
 <% terms_link = legal_page_url(:terms) %>
+<% if credit || privacy_link || terms_link %>
 <footer class="p-6">
   <div class="space-y-2 text-center text-xs text-secondary">
-    <%= render "layouts/shared/source_credit" %>
+    <%= render "layouts/shared/source_credit" if credit %>
     <% if privacy_link || terms_link %>
       <div class="flex justify-center items-center gap-2">
         <%= link_to t(".privacy_policy"), privacy_path, class: "text-secondary", target: "_blank" if privacy_link %>
@@ -14,3 +16,4 @@
     <% end %>
   </div>
 </footer>
+<% end %>

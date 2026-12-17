@@ -33,6 +33,9 @@
 
         <%= yield %>
       </main>
+
+      <%# Only the operator's legal links, when configured; the Sure credit lives in settings. %>
+      <%= render "layouts/shared/footer", credit: false %>
     </div>
   </div>
 <% end %>
