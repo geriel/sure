@@ -1,13 +1,13 @@
-<%# locals: (sidebar_aware: false) %>
+<%# locals: (sidebar_aware: false, forced_theme: nil) %>
 <!DOCTYPE html>
 
-<% theme = Current.user&.theme || "system" %>
+<% theme = forced_theme || Current.user&.theme || "system" %>
 
 <html
   lang="en"
   data-theme="<%= theme %>"
   data-controller="theme viewport"
-  data-theme-user-preference-value="<%= Current.user&.theme || "system" %>"
+  data-theme-user-preference-value="<%= theme %>"
   class="h-[var(--app-height, 100dvh)] text-primary bg-surface overflow-hidden overscroll-none font-sans <%= @os %>">
   <head>
     <%= render "layouts/shared/head" %>

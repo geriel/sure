@@ -48,6 +48,9 @@ pt-BR:
       sign_in: Entrar
       sign_up: Criar conta
     shared:
+      source_credit:
+        based_on: baseado no
+        source_code: código-fonte
       footer:
         privacy_policy: Política de Privacidade
         terms_of_service: Termos de Serviço

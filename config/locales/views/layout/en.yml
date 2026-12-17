@@ -43,6 +43,9 @@ en:
       sign_up: Create account
       tagline: Personal Finance
     shared:
+      source_credit:
+        based_on: based on
+        source_code: source code
       footer:
         privacy_policy: Privacy Policy
         terms_of_service: Terms of Service
