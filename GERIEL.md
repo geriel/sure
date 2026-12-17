@@ -1,6 +1,6 @@
 # Fork geriel/sure
 
-Instância pessoal do [Sure](https://github.com/we-promise/sure) em https://financas.avantrix.com.br (vm01, Coolify, projeto Geriel Company).
+Instância pessoal do [Sure](https://github.com/we-promise/sure) em https://peleca.com.br (vm01, Coolify, projeto Geriel Company). O endereço antigo, https://financas.avantrix.com.br, foi desligado em 17/12/2026.
 
 ## Branches
 
@@ -24,6 +24,7 @@ As migrações do banco rodam sozinhas quando o `web` sobe (`bin/docker-entrypoi
 | `4aeb846` | Novo visual: cores e fonte próprias (`design/tokens/sure.tokens.json`), menu lateral que pode ser escondido, contas à direita, barra inferior no celular e tela inicial com o plano do mês (`Budget::MonthPlan`), cartão de patrimônio líquido e anel de composição. Nenhuma migração: as escolhas de esconder ficam em `users.preferences`. Os gráficos antigos continuam em **Análises**, na própria tela inicial; "Patrimônio líquido" e "Saídas" começam escondidos lá porque já aparecem no topo, e voltam em **Personalizar** | Não proposto |
 | `0a85a1f` | Marca **Peleca**: logo (`shared/_brand_logo`: o P sozinho e o logo inteiro, azul #0D459D com barras ciano no tema claro e branco no escuro; "eleca" é Figtree Bold), paleta nos tokens (tinta #0D172A, azul #2563EB, cinzas ardósia), ícones do app, favicon e página offline. O nome vem de `PRODUCT_NAME=Peleca` (definido no `app-sure.sh` da vm01); as traduções pt-BR dizem Peleca, o inglês e o código seguem Sure. O rodapé credita o Sure (AGPL-3.0) e aponta para o código do fork | Não proposto |
 | `dee458c` | Telas de **entrada** (entrar, criar conta, recuperar senha, verificação em duas etapas, OIDC): logo com "Finanças Pessoais" (`layouts.auth.tagline`), cartão centralizado e, ao fundo, 12 pilhas de moedas, uma por mês, com o mês atual na cor da marca (`layouts/shared/_coin_horizon`, `coin_horizon_controller.js`). As pilhas são desenho fixo, não dados. O `header_title` das páginas vira o título do cartão | Não proposto |
+| `38245b4`, `f4013d9` | As telas de entrada ficam sempre no tema claro (`forced_theme` do `layouts/shared/_htmldoc`); o tema escuro vale depois de entrar. O crédito ao Sure (AGPL-3.0) com o link do código saiu delas e fica no fim do menu de Configurações (`layouts/shared/_source_credit`). Nelas o rodapé mostra só os links de privacidade e termos, quando configurados | Não proposto |
 
 Ao trazer uma versão nova do original, confira se ela já inclui algum desses ajustes; se incluir, fique com a versão do original no conflito.
 
